@@ -77,10 +77,6 @@ steps:
   commands:
   - export PATH=$PATH:$GOPATH/bin
   - make release
-  when:
-    event:
-    - push
-    - tag
 
 - name: gpg-sign
   pull: always
