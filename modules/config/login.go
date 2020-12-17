@@ -31,6 +31,8 @@ type Login struct {
 	User string `yaml:"user"`
 	// Created is auto created unix timestamp
 	Created int64 `yaml:"created"`
+
+	client *gitea.Client
 }
 
 // GetLogins return all login available by config
@@ -144,6 +146,9 @@ func AddLogin(login *Login) error {
 
 // Client returns a client to operate Gitea API
 func (l *Login) Client() *gitea.Client {
+	if l.client != nil {
+		return l.client
+	}
 	httpClient := &http.Client{}
 	if l.Insecure {
 		cookieJar, _ := cookiejar.New(nil)
@@ -162,7 +167,8 @@ func (l *Login) Client() *gitea.Client {
 	if err != nil {
 		log.Fatal(err)
 	}
-	return client
+	l.client = client
+	return l.client
 }
 
 // GetSSHHost returns SSH host name
