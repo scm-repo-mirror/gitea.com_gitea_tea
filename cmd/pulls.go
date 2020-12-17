@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"fmt"
+	"sync"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/cmd/pulls"
@@ -52,23 +53,50 @@ func runPullDetail(cmd *cli.Context, index string) error {
 	}
 
 	client := ctx.Login.Client()
-	pr, _, err := client.GetPullRequest(ctx.Owner, ctx.Repo, idx)
-	if err != nil {
+
+	type ResultPR struct {
+		pr  *gitea.PullRequest
+		err error
+	}
+
+	prChan := make(chan ResultPR)
+	revChan := make(chan []*gitea.PullReview)
+	ciChan := make(chan *gitea.CombinedStatus)
+	wg := &sync.WaitGroup{}
+
+	go func(ch chan ResultPR) {
+		pr, _, err := client.GetPullRequest(ctx.Owner, ctx.Repo, idx)
+		ch <- ResultPR{pr, err}
+	}(prChan)
+
+	go func(ch chan []*gitea.PullReview, wg *sync.WaitGroup) {
+		wg.Add(1)
+		reviews, _, err := client.ListPullReviews(ctx.Owner, ctx.Repo, idx, gitea.ListPullReviewsOptions{})
+		if err != nil {
+			fmt.Printf("error while loading reviews: %v\n", err)
+		}
+		wg.Done()
+		ch <- reviews
+	}(revChan, wg)
+
+	res := <-prChan
+	if res.err != nil {
 		return err
 	}
-	print.PullDetails(pr)
+	print.PullDetails(res.pr)
 
-	reviews, _, err := client.ListPullReviews(ctx.Owner, ctx.Repo, idx, gitea.ListPullReviewsOptions{})
-	if err != nil {
-		fmt.Printf("error while loading reviews: %v\n", err)
-	}
+	go func(ch chan *gitea.CombinedStatus, wg *sync.WaitGroup) {
+		wg.Add(1)
+		ci, _, err := client.GetCombinedStatus(ctx.Owner, ctx.Repo, res.pr.Head.Sha)
+		if err != nil {
+			fmt.Printf("error while loading CI: %v\n", err)
+		}
+		wg.Done()
+		ch <- ci
+	}(ciChan, wg)
 
-	ci, _, err := client.GetCombinedStatus(ctx.Owner, ctx.Repo, pr.Head.Sha)
-	if err != nil {
-		fmt.Printf("error while loading CI: %v\n", err)
-	}
-
-	print.PullStatus(pr, reviews, ci)
+	wg.Wait()
+	print.PullStatus(res.pr, <-revChan, <-ciChan)
 
 	return nil
 }
