@@ -21,7 +21,7 @@ var ciStatusSymbols = map[gitea.StatusState]string{
 }
 
 // PullDetails print an pull rendered to stdout
-func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *gitea.CombinedStatus) {
+func PullDetails(pr *gitea.PullRequest) {
 	base := pr.Base.Name
 	head := pr.Head.Name
 	if pr.Head.RepoID != pr.Base.RepoID {
@@ -37,7 +37,7 @@ func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *g
 		state = "merged"
 	}
 
-	out := fmt.Sprintf(
+	outputMarkdown(fmt.Sprintf(
 		"# #%d %s (%s)\n@%s created %s\t**%s** <- **%s**\n\n%s\n\n",
 		pr.Index,
 		pr.Title,
@@ -47,11 +47,16 @@ func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *g
 		base,
 		head,
 		pr.Body,
-	)
+	))
+}
 
-	if ciStatus != nil || len(reviews) != 0 || pr.State == gitea.StateOpen {
-		out += "---\n"
+// PullStatus print reviews & CI results to stdout
+func PullStatus(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *gitea.CombinedStatus) {
+	if ciStatus == nil && len(reviews) == 0 && pr.State != gitea.StateOpen {
+		return
 	}
+
+	out := "## Status\n\n"
 
 	out += formatReviews(reviews)
 

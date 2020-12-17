@@ -56,6 +56,7 @@ func runPullDetail(cmd *cli.Context, index string) error {
 	if err != nil {
 		return err
 	}
+	print.PullDetails(pr)
 
 	reviews, _, err := client.ListPullReviews(ctx.Owner, ctx.Repo, idx, gitea.ListPullReviewsOptions{})
 	if err != nil {
@@ -67,6 +68,7 @@ func runPullDetail(cmd *cli.Context, index string) error {
 		fmt.Printf("error while loading CI: %v\n", err)
 	}
 
-	print.PullDetails(pr, reviews, ci)
+	print.PullStatus(pr, reviews, ci)
+
 	return nil
 }
