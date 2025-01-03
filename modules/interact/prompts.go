@@ -15,10 +15,12 @@ import (
 
 // Multiline represents options for a prompt that expects multiline input
 type Multiline struct {
-	Message   string
-	Default   string
-	Syntax    string
-	UseEditor bool
+	Message             string
+	Default             string
+	Syntax              string
+	UseEditor           bool
+	EditorAppendDefault bool
+	EditorHideDefault   bool
 }
 
 // NewMultiline creates a prompt that switches between the inline multiline text
@@ -26,9 +28,11 @@ type Multiline struct {
 func NewMultiline(opts Multiline) (prompt survey.Prompt) {
 	if opts.UseEditor {
 		prompt = &survey.Editor{
-			Message:  opts.Message,
-			Default:  opts.Default,
-			FileName: "*." + opts.Syntax,
+			Message:       opts.Message,
+			Default:       opts.Default,
+			FileName:      "*." + opts.Syntax,
+			AppendDefault: opts.EditorAppendDefault,
+			HideDefault:   opts.EditorHideDefault,
 		}
 	} else {
 		prompt = &survey.Multiline{Message: opts.Message, Default: opts.Default}
