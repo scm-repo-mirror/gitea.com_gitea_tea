@@ -146,13 +146,17 @@ func promptSelectV2(prompt string, options []string) (string, error) {
 }
 
 // promptSelect creates a generic select prompt, with processing of custom values or none-option.
-func promptSelect(prompt string, options []string, customVal, noneVal string) (string, error) {
+func promptSelect(prompt string, options []string, customVal, noneVal, defaultVal string) (string, error) {
 	var selection string
+	if defaultVal == "" && noneVal != "" {
+		defaultVal = noneVal
+
+	}
 	promptA := &survey.Select{
 		Message: prompt,
 		Options: makeSelectOpts(options, customVal, noneVal),
 		VimMode: true,
-		Default: noneVal,
+		Default: defaultVal,
 	}
 	if err := survey.AskOne(promptA, &selection); err != nil {
 		return "", err
