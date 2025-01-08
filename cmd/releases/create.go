@@ -76,9 +76,9 @@ func runReleaseCreate(cmd *cli.Context) error {
 			return fmt.Errorf("ambiguous arguments: provide tagname via --tag or argument, but not both")
 		}
 		tag = cmd.Args().First()
-	}	
+	}
 
-	var notestring = ctx.String("note")
+	notestring := ctx.String("note")
 	notefile := ctx.String("note-file")
 	if notefile != "" {
 		notebytes, err := os.ReadFile(notefile)
@@ -96,7 +96,6 @@ func runReleaseCreate(cmd *cli.Context) error {
 		IsDraft:      ctx.Bool("draft"),
 		IsPrerelease: ctx.Bool("prerelease"),
 	})
-
 	if err != nil {
 		if resp != nil && resp.StatusCode == http.StatusConflict {
 			return fmt.Errorf("There already is a release for this tag")
