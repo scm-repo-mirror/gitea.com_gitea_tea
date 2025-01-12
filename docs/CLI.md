@@ -51,6 +51,8 @@ List Gitea logins
 
 Add a Gitea login
 
+**--helper, -j**: Add helper
+
 **--insecure, -i**: Disable TLS verification
 
 **--name, -n**="": Login name
@@ -71,7 +73,7 @@ Add a Gitea login
 
 **--token, -t**="": Access token. Can be obtained from Settings > Applications
 
-**--url, -u**="": Server URL (default: https://gitea.com)
+**--url, -u**="": Server URL (default: "https://gitea.com")
 
 **--user**="": User for basic auth (will create token)
 
@@ -117,7 +119,7 @@ List, create and update issues
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,title,state,author,milestone,labels,owner,repo)
+		 (default: "index,title,state,author,milestone,labels,owner,repo")
 
 **--from, -F**="": Filter by activity after this date
 
@@ -163,7 +165,7 @@ List issues of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,title,state,author,milestone,labels,owner,repo)
+		 (default: "index,title,state,author,milestone,labels,owner,repo")
 
 **--from, -F**="": Filter by activity after this date
 
@@ -281,7 +283,7 @@ Manage and checkout pull requests
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments
-		 (default: index,title,state,author,milestone,updated,labels)
+		 (default: "index,title,state,author,milestone,updated,labels")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -303,7 +305,7 @@ List pull requests of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments
-		 (default: index,title,state,author,milestone,updated,labels)
+		 (default: "index,title,state,author,milestone,updated,labels")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -451,7 +453,7 @@ Merge a pull request
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-**--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: merge)
+**--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: "merge")
 
 **--title, -t**="": Merge commit title
 
@@ -551,7 +553,7 @@ List and create milestones
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			title,state,items_open,items_closed,items,duedate,description,created,updated,closed,id
-		 (default: title,items,duedate)
+		 (default: "title,items,duedate")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -573,7 +575,7 @@ List milestones of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			title,state,items_open,items_closed,items,duedate,description,created,updated,closed,id
-		 (default: title,items,duedate)
+		 (default: "title,items,duedate")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -653,7 +655,7 @@ manage issue/pull of an milestone
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,kind,title,state,updated,labels)
+		 (default: "index,kind,title,state,updated,labels")
 
 **--kind**="": Filter by kind (issue|pull)
 
@@ -735,6 +737,8 @@ Create a release
 
 **--note, -n**="": Release notes
 
+**--note-file, -f**="": Release notes file name. If set, --note is ignored.
+
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
 **--prerelease, -p**: Is a pre-release
@@ -788,6 +792,60 @@ Edit one or more releases
 **--target**="": Change Target
 
 **--title, -t**="": Change Title
+
+### assets, asset, a
+
+Manage release assets
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### list, ls
+
+List Release Attachments
+
+**--limit, --lm**="": specify limit of items per page
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page, default is 1
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### create, c
+
+Create one or more release attachments
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### delete, rm
+
+Delete one or more release attachments
+
+**--confirm, -y**: Confirm deletion (required)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## times, time, t
 
@@ -937,7 +995,7 @@ Show repository details
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -959,7 +1017,7 @@ List repositories you have access to
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -983,7 +1041,7 @@ Find any repo on an Gitea instance
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -1089,6 +1147,8 @@ Migrate a repository
 
 **--issues**: Copy the issues
 
+**--labels**: Copy the lables
+
 **--lfs**: Copy the LFS objects
 
 **--lfs-endpoint**="": LFS endpoint to use
@@ -1119,6 +1179,102 @@ Migrate a repository
 
 **--wiki**: Copy the wiki
 
+### delete, rm
+
+Delete an existing repository
+
+**--force, -f**: Force the deletion and don't ask for confirmation
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--name, -**="": name of the repo
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--owner, -O**="": owner of the repo
+
+## branches, branch, b
+
+Consult branches
+
+**--comments**: Whether to display comments (will prompt if not provided & run interactively)
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			name,protected,user-can-merge,user-can-push,protection
+		 (default: "name,protected,user-can-merge,user-can-push")
+
+**--limit, --lm**="": specify limit of items per page
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page, default is 1
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### list, ls
+
+List branches of the repository
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			name,protected,user-can-merge,user-can-push,protection
+		 (default: "name,protected,user-can-merge,user-can-push")
+
+**--limit, --lm**="": specify limit of items per page
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page, default is 1
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### protect, P
+
+Protect branches
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			name,protected,user-can-merge,user-can-push,protection
+		 (default: "name,protected,user-can-merge,user-can-push")
+
+**--limit, --lm**="": specify limit of items per page
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page, default is 1
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### unprotect, U
+
+Unprotect branches
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			name,protected,user-can-merge,user-can-push,protection
+		 (default: "name,protected,user-can-merge,user-can-push")
+
+**--limit, --lm**="": specify limit of items per page
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page, default is 1
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
 ## comment, c
 
 Add a comment to an issue / pr
@@ -1147,7 +1303,7 @@ Show notifications
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,status,updated,index,type,state,title,repository
-		 (default: id,status,index,type,state,title)
+		 (default: "id,status,index,type,state,title")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -1165,7 +1321,7 @@ Show notifications
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 **--types, -t**="": Comma-separated list of subject types to filter by. Available values:
 			issue,pull,repository,commit
@@ -1177,7 +1333,7 @@ List notifications
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,status,updated,index,type,state,title,repository
-		 (default: id,status,index,type,state,title)
+		 (default: "id,status,index,type,state,title")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -1195,7 +1351,7 @@ List notifications
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 **--types, -t**="": Comma-separated list of subject types to filter by. Available values:
 			issue,pull,repository,commit
@@ -1221,7 +1377,7 @@ Mark all filtered or a specific notification as read
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### unread, u
 
@@ -1243,7 +1399,7 @@ Mark all filtered or a specific notification as unread
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### pin, p
 
@@ -1265,7 +1421,7 @@ Mark all filtered or a specific notification as pinned
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### unpin
 
@@ -1287,7 +1443,7 @@ Unpin all pinned or a specific notification
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ## clone, C
 
@@ -1307,7 +1463,7 @@ Manage registered users
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,login,full_name,email,avatar_url,language,is_admin,restricted,prohibit_login,location,website,description,visibility,activated,lastlogin_at,created_at
-		 (default: id,login,full_name,email,activated)
+		 (default: "id,login,full_name,email,activated")
 
 **--limit, --lm**="": specify limit of items per page
 
@@ -1327,7 +1483,7 @@ List Users
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,login,full_name,email,avatar_url,language,is_admin,restricted,prohibit_login,location,website,description,visibility,activated,lastlogin_at,created_at
-		 (default: id,login,full_name,email,activated)
+		 (default: "id,login,full_name,email,activated")
 
 **--limit, --lm**="": specify limit of items per page
 
