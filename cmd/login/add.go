@@ -1,6 +1,5 @@
 // Copyright 2020 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package login
 
@@ -30,6 +29,11 @@ var CmdLoginAdd = cli.Command{
 			EnvVars: []string{"GITEA_SERVER_URL"},
 			Usage:   "Server URL",
 		},
+		&cli.BoolFlag{
+			Name:    "no-version-check",
+			Aliases: []string{"nv"},
+			Usage:   "Do not check version of Gitea instance",
+		},
 		&cli.StringFlag{
 			Name:    "token",
 			Aliases: []string{"t"},
@@ -51,6 +55,16 @@ var CmdLoginAdd = cli.Command{
 			Usage:   "Password for basic auth (will create token)",
 		},
 		&cli.StringFlag{
+			Name:    "otp",
+			EnvVars: []string{"GITEA_SERVER_OTP"},
+			Usage:   "OTP token for auth, if necessary",
+		},
+		&cli.StringFlag{
+			Name:    "scopes",
+			EnvVars: []string{"GITEA_SCOPES"},
+			Usage:   "Token scopes to add when creating a new token, separated by a comma",
+		},
+		&cli.StringFlag{
 			Name:    "ssh-key",
 			Aliases: []string{"s"},
 			Usage:   "Path to a SSH key/certificate to use, overrides auto-discovery",
@@ -69,6 +83,11 @@ var CmdLoginAdd = cli.Command{
 			Name:    "ssh-agent-key",
 			Aliases: []string{"a"},
 			Usage:   "Use SSH public key or SSH fingerprint to login (needs a running ssh-agent with ssh key loaded)",
+		},
+		&cli.BoolFlag{
+			Name:    "helper",
+			Aliases: []string{"j"},
+			Usage:   "Add helper",
 		},
 	},
 	Action: runLoginAdd,
@@ -91,10 +110,15 @@ func runLoginAdd(ctx *cli.Context) error {
 		ctx.String("token"),
 		ctx.String("user"),
 		ctx.String("password"),
+		ctx.String("otp"),
+		ctx.String("scopes"),
 		ctx.String("ssh-key"),
 		ctx.String("url"),
 		ctx.String("ssh-agent-principal"),
 		ctx.String("ssh-agent-key"),
 		ctx.Bool("insecure"),
-		sshAgent)
+		sshAgent,
+		!ctx.Bool("no-version-check"),
+		ctx.Bool("helper"),
+	)
 }

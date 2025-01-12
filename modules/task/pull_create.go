@@ -1,11 +1,11 @@
 // Copyright 2020 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package task
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 
 	"code.gitea.io/sdk/gitea"
@@ -16,8 +16,14 @@ import (
 	"code.gitea.io/tea/modules/utils"
 )
 
+var (
+	spaceRegex  = regexp.MustCompile(`[\s_-]+`)
+	noSpace     = regexp.MustCompile(`^[^a-zA-Z\s]*`)
+	consecutive = regexp.MustCompile(`[\s]{2,}`)
+)
+
 // CreatePull creates a PR in the given repo and prints the result
-func CreatePull(ctx *context.TeaContext, base, head string, opts *gitea.CreateIssueOption) (err error) {
+func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, opts *gitea.CreateIssueOption) (err error) {
 	// default is default branch
 	if len(base) == 0 {
 		base, err = GetDefaultPRBase(ctx.Login, ctx.Owner, ctx.Repo)
@@ -53,7 +59,9 @@ func CreatePull(ctx *context.TeaContext, base, head string, opts *gitea.CreateIs
 		return fmt.Errorf("title is required")
 	}
 
-	pr, _, err := ctx.Login.Client().CreatePullRequest(ctx.Owner, ctx.Repo, gitea.CreatePullRequestOption{
+	client := ctx.Login.Client()
+
+	pr, _, err := client.CreatePullRequest(ctx.Owner, ctx.Repo, gitea.CreatePullRequestOption{
 		Head:      head,
 		Base:      base,
 		Title:     opts.Title,
@@ -63,9 +71,17 @@ func CreatePull(ctx *context.TeaContext, base, head string, opts *gitea.CreateIs
 		Milestone: opts.Milestone,
 		Deadline:  opts.Deadline,
 	})
-
 	if err != nil {
 		return fmt.Errorf("could not create PR from %s to %s:%s: %s", head, ctx.Owner, base, err)
+	}
+
+	if pr.AllowMaintainerEdit != allowMaintainerEdits {
+		pr, _, err = client.EditPullRequest(ctx.Owner, ctx.Repo, pr.Index, gitea.EditPullRequestOption{
+			AllowMaintainerEdit: gitea.OptionalBool(allowMaintainerEdits),
+		})
+		if err != nil {
+			return fmt.Errorf("could not enable maintainer edit on pull: %v", err)
+		}
 	}
 
 	print.PullDetails(pr, nil, nil)
@@ -88,11 +104,12 @@ func GetDefaultPRBase(login *config.Login, owner, repo string) (string, error) {
 // that has a branch with the same name, and extracts the owner from its URL.
 // If no remote matches, owner is empty, meaning same as head repo owner.
 func GetDefaultPRHead(localRepo *local_git.TeaRepo) (owner, branch string, err error) {
-	if branch, err = localRepo.TeaGetCurrentBranchName(); err != nil {
+	var sha string
+	if branch, sha, err = localRepo.TeaGetCurrentBranchNameAndSHA(); err != nil {
 		return
 	}
 
-	remote, err := localRepo.TeaFindBranchRemote(branch, "")
+	remote, err := localRepo.TeaFindBranchRemote(branch, sha)
 	if err != nil {
 		err = fmt.Errorf("could not determine remote for current branch: %s", err)
 		return
@@ -121,13 +138,18 @@ func GetHeadSpec(owner, branch, baseOwner string) string {
 }
 
 // GetDefaultPRTitle transforms a string like a branchname to a readable text
-func GetDefaultPRTitle(head string) string {
-	title := head
-	if strings.Contains(title, ":") {
-		title = strings.SplitN(title, ":", 2)[1]
+func GetDefaultPRTitle(header string) string {
+	// Extract the part after the last colon in the input string
+	colonIndex := strings.LastIndex(header, ":")
+	if colonIndex != -1 {
+		header = header[colonIndex+1:]
 	}
-	title = strings.Replace(title, "-", " ", -1)
-	title = strings.Replace(title, "_", " ", -1)
+
+	title := noSpace.ReplaceAllString(header, "")
+	title = spaceRegex.ReplaceAllString(title, " ")
+	title = strings.TrimSpace(title)
 	title = strings.Title(strings.ToLower(title))
+	title = consecutive.ReplaceAllString(title, " ")
+
 	return title
 }

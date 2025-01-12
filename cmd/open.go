@@ -1,6 +1,5 @@
 // Copyright 2020 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package cmd
 
@@ -74,6 +73,5 @@ func runOpen(cmd *cli.Context) error {
 		suffix = number
 	}
 
-	u := path.Join(ctx.Login.URL, ctx.Owner, ctx.Repo, suffix)
-	return open.Run(u)
+	return open.Run(path.Join(ctx.GetRemoteRepoHTMLURL(), suffix))
 }

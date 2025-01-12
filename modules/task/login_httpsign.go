@@ -1,11 +1,10 @@
 // Copyright 2022 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package task
 
 import (
-	"io/ioutil"
+	"os"
 	"path/filepath"
 	"strings"
 
@@ -64,7 +63,7 @@ func getLocalKeys() []string {
 	// parse each local key with present privkey & compare fingerprints to online keys
 	for _, pubkeyPath := range localPubkeyPaths {
 		var pubkeyFile []byte
-		pubkeyFile, err = ioutil.ReadFile(pubkeyPath)
+		pubkeyFile, err = os.ReadFile(pubkeyPath)
 		if err != nil {
 			continue
 		}
@@ -90,16 +89,4 @@ func parseKeys(pkinput []byte, sshPath string) string {
 	}
 
 	return ssh.FingerprintSHA256(pkey) + " " + pkey.Type() + " " + comment + " (" + sshPath + ")"
-}
-
-func getCertPrincipals(pkey ssh.PublicKey) []string {
-	var principals []string
-
-	if cert, ok := pkey.(*ssh.Certificate); ok {
-		for _, principal := range cert.ValidPrincipals {
-			principals = append(principals, principal)
-		}
-	}
-
-	return principals
 }

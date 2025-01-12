@@ -1,6 +1,5 @@
 // Copyright 2019 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package git
 
@@ -10,13 +9,10 @@ import (
 	"strings"
 )
 
-var (
-	protocolRe = regexp.MustCompile("^[a-zA-Z_+-]+://")
-)
+var protocolRe = regexp.MustCompile("^[a-zA-Z_+-]+://")
 
 // URLParser represents a git URL parser
-type URLParser struct {
-}
+type URLParser struct{}
 
 // Parse parses the git URL
 func (p *URLParser) Parse(rawURL string) (u *url.URL, err error) {
@@ -50,9 +46,7 @@ func (p *URLParser) Parse(rawURL string) (u *url.URL, err error) {
 	}
 
 	// .git suffix is optional and breaks normalization
-	if strings.HasSuffix(u.Path, ".git") {
-		u.Path = strings.TrimSuffix(u.Path, ".git")
-	}
+	u.Path = strings.TrimSuffix(u.Path, ".git")
 
 	return
 }

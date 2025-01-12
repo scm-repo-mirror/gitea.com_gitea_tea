@@ -1,6 +1,5 @@
 // Copyright 2020 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package utils
 
@@ -10,12 +9,21 @@ import (
 	"strings"
 )
 
+// ArgsToIndices take issue/pull index as string and returns int64s
+func ArgsToIndices(args []string) ([]int64, error) {
+	indices := make([]int64, len(args))
+	for i, arg := range args {
+		var err error
+		if indices[i], err = ArgToIndex(arg); err != nil {
+			return nil, err
+		}
+	}
+	return indices, nil
+}
+
 // ArgToIndex take issue/pull index as string and return int64
 func ArgToIndex(arg string) (int64, error) {
-	if strings.HasPrefix(arg, "#") {
-		arg = arg[1:]
-	}
-	return strconv.ParseInt(arg, 10, 64)
+	return strconv.ParseInt(strings.TrimPrefix(arg, "#"), 10, 64)
 }
 
 // NormalizeURL normalizes the input with a protocol

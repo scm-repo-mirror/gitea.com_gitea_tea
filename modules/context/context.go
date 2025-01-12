@@ -1,6 +1,5 @@
 // Copyright 2020 The Gitea Authors. All rights reserved.
-// Use of this source code is governed by a MIT-style
-// license that can be found in the LICENSE file.
+// SPDX-License-Identifier: MIT
 
 package context
 
@@ -9,6 +8,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"path"
 	"strings"
 
 	"code.gitea.io/sdk/gitea"
@@ -49,6 +49,13 @@ func (ctx *TeaContext) GetListOptions() gitea.ListOptions {
 		Page:     page,
 		PageSize: limit,
 	}
+}
+
+// GetRemoteRepoHTMLURL returns the web-ui url of the remote repo,
+// after ensuring a remote repo is present in the context.
+func (ctx *TeaContext) GetRemoteRepoHTMLURL() string {
+	ctx.Ensure(CtxRequirement{RemoteRepo: true})
+	return path.Join(ctx.Login.URL, ctx.Owner, ctx.Repo)
 }
 
 // Ensure checks if requirements on the context are set, and terminates otherwise.
@@ -135,7 +142,7 @@ and then run your command again.`)
 			}
 			os.Exit(1)
 		}
-		fmt.Printf("NOTE: no gitea login detected, falling back to login '%s'\n", c.Login.Name)
+		fmt.Fprintf(os.Stderr, "NOTE: no gitea login detected, falling back to login '%s'\n", c.Login.Name)
 	}
 
 	// parse reposlug (owner falling back to login owner if reposlug contains only repo name)
