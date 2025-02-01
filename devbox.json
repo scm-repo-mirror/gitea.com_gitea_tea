@@ -2,7 +2,7 @@
   "packages": [
     "go@1.20",
     "gopls@latest",
-    "gnumake@latest"
+    "gnumake@4.4.1"
   ],
   "shell": {
     "init_hook": [
