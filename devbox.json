@@ -1,7 +1,7 @@
 {
   "packages": [
     "go@1.24.0",
-    "gopls@latest",
+    "gopls@0.18.0",
     "gnumake@latest"
   ],
   "shell": {
