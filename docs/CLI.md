@@ -285,18 +285,6 @@ Change state of one ore more issues to 'closed'
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-### interactive, i, tui
-
-Interactive issues management
-
-**--login, -l**="": Use a different Gitea Login. Optional
-
-**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
-
-**--remote, -R**="": Discover Gitea login from remote. Optional
-
-**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
-
 ## pulls, pull, pr
 
 Manage and checkout pull requests
@@ -478,18 +466,6 @@ Merge a pull request
 **--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: "merge")
 
 **--title, -t**="": Merge commit title
-
-### interactive, i, tui
-
-Interactive pull request management
-
-**--login, -l**="": Use a different Gitea Login. Optional
-
-**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
-
-**--remote, -R**="": Discover Gitea login from remote. Optional
-
-**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## labels, label
 
@@ -1478,18 +1454,6 @@ Unpin all pinned or a specific notification
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
 		 (default: "unread,pinned")
-
-### interactive, i, tui
-
-Interactive notification management
-
-**--login, -l**="": Use a different Gitea Login. Optional
-
-**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
-
-**--remote, -R**="": Discover Gitea login from remote. Optional
-
-**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## clone, C
 
