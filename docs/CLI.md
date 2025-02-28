@@ -51,6 +51,8 @@ List Gitea logins
 
 Add a Gitea login
 
+**--client-id**="": OAuth client ID (for use with --oauth)
+
 **--helper, -j**: Add helper
 
 **--insecure, -i**: Disable TLS verification
@@ -59,9 +61,13 @@ Add a Gitea login
 
 **--no-version-check, --nv**: Do not check version of Gitea instance
 
+**--oauth, -o**: Use interactive OAuth2 flow for authentication
+
 **--otp**="": OTP token for auth, if necessary
 
 **--password, --pwd**="": Password for basic auth (will create token)
+
+**--redirect-url**="": OAuth redirect URL (for use with --oauth)
 
 **--scopes**="": Token scopes to add when creating a new token, separated by a comma
 
@@ -92,6 +98,10 @@ Remove a Gitea login
 Get or Set Default Login
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+### oauth-refresh
+
+Refresh an OAuth token
 
 ## logout
 
@@ -266,6 +276,18 @@ Change state of one or more issues to 'open'
 ### close
 
 Change state of one ore more issues to 'closed'
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### interactive, i, tui
+
+Interactive issues management
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
@@ -456,6 +478,18 @@ Merge a pull request
 **--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: "merge")
 
 **--title, -t**="": Merge commit title
+
+### interactive, i, tui
+
+Interactive pull request management
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## labels, label
 
@@ -1444,6 +1478,18 @@ Unpin all pinned or a specific notification
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
 		 (default: "unread,pinned")
+
+### interactive, i, tui
+
+Interactive notification management
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## clone, C
 
