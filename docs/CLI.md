@@ -99,6 +99,10 @@ Get or Set Default Login
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
+### oauth-refresh
+
+Refresh an OAuth token
+
 ## logout
 
 Log out from a Gitea server
