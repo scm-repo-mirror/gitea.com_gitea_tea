@@ -182,11 +182,7 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 	}
 
 	// Create login with token data
-	if err := createLoginFromToken(opts.Name, serverURL.String(), token, opts.Insecure); err != nil {
-		return err
-	}
-
-	return nil
+	return createLoginFromToken(opts.Name, serverURL.String(), token, opts.Insecure)
 }
 
 // createHTTPClient creates an HTTP client with optional insecure setting
