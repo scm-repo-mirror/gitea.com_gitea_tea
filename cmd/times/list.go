@@ -4,6 +4,7 @@
 package times
 
 import (
+	stdctx "context"
 	"fmt"
 	"strings"
 	"time"
@@ -12,8 +13,6 @@ import (
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
 	"code.gitea.io/tea/modules/utils"
-
-	stdctx "context"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/araddon/dateparse"

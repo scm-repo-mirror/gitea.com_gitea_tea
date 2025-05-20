@@ -4,12 +4,11 @@
 package attachments
 
 import (
+	stdctx "context"
 	"fmt"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
-
-	stdctx "context"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
