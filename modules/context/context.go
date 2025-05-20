@@ -147,7 +147,7 @@ and then run your command again.`)
 
 	// parse reposlug (owner falling back to login owner if reposlug contains only repo name)
 	c.Owner, c.Repo = utils.GetOwnerAndRepo(c.RepoSlug, c.Login.User)
-
+	c.Command = cmd
 	c.Output = cmd.String("output")
 	return &c
 }
