@@ -4,11 +4,13 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
 
-	"github.com/urfave/cli/v2"
+	docs "github.com/urfave/cli-docs/v3"
+	"github.com/urfave/cli/v3"
 )
 
 // CmdDocs generates markdown for tea
@@ -26,13 +28,14 @@ var CmdDocs = cli.Command{
 	},
 }
 
-func runDocs(ctx *cli.Context) error {
-	md, err := ctx.App.ToMarkdown()
+func runDocs(ctx context.Context, cmd *cli.Command) error {
+	md, err := docs.ToMarkdown(cmd)
+
 	if err != nil {
 		return err
 	}
 
-	outPath := ctx.String("out")
+	outPath := cmd.String("out")
 	if outPath == "" {
 		fmt.Print(md)
 		return nil

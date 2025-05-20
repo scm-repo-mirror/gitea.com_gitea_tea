@@ -5,6 +5,7 @@
 package main // import "code.gitea.io/tea"
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"runtime"
@@ -12,7 +13,7 @@ import (
 
 	"code.gitea.io/tea/cmd"
 
-	"github.com/urfave/cli/v2"
+	"github.com/urfave/cli/v3"
 )
 
 // Version holds the current tea version
@@ -26,40 +27,41 @@ var SDK = ""
 
 func main() {
 	// make parsing tea --version easier, by printing /just/ the version string
-	cli.VersionPrinter = func(c *cli.Context) { fmt.Fprintln(c.App.Writer, c.App.Version) }
+	cli.VersionPrinter = func(c *cli.Command) { fmt.Fprintln(c.Writer, c.Version) }
 
-	app := cli.NewApp()
-	app.Name = "tea"
-	app.Usage = "command line tool to interact with Gitea"
-	app.Description = appDescription
-	app.CustomAppHelpTemplate = helpTemplate
-	app.Version = formatVersion()
-	app.Commands = []*cli.Command{
-		&cmd.CmdLogin,
-		&cmd.CmdLogout,
-		&cmd.CmdAutocomplete,
-		&cmd.CmdWhoami,
+	app := &cli.Command{
+		Name:               "tea",
+		Usage:              "command line tool to interact with Gitea",
+		Description:        appDescription,
+		CustomHelpTemplate: helpTemplate,
+		Version:            formatVersion(),
+		Commands: []*cli.Command{
+			&cmd.CmdLogin,
+			&cmd.CmdLogout,
+			&cmd.CmdAutocomplete,
+			&cmd.CmdWhoami,
 
-		&cmd.CmdIssues,
-		&cmd.CmdPulls,
-		&cmd.CmdLabels,
-		&cmd.CmdMilestones,
-		&cmd.CmdReleases,
-		&cmd.CmdTrackedTimes,
-		&cmd.CmdOrgs,
-		&cmd.CmdRepos,
-		&cmd.CmdBranches,
-		&cmd.CmdAddComment,
+			&cmd.CmdIssues,
+			&cmd.CmdPulls,
+			&cmd.CmdLabels,
+			&cmd.CmdMilestones,
+			&cmd.CmdReleases,
+			&cmd.CmdTrackedTimes,
+			&cmd.CmdOrgs,
+			&cmd.CmdRepos,
+			&cmd.CmdBranches,
+			&cmd.CmdAddComment,
 
-		&cmd.CmdOpen,
-		&cmd.CmdNotifications,
-		&cmd.CmdRepoClone,
+			&cmd.CmdOpen,
+			&cmd.CmdNotifications,
+			&cmd.CmdRepoClone,
 
-		&cmd.CmdAdmin,
-		&cmd.CmdDocs,
+			&cmd.CmdAdmin,
+			&cmd.CmdDocs,
+		},
+		EnableShellCompletion: true,
 	}
-	app.EnableBashCompletion = true
-	err := app.Run(os.Args)
+	err := app.Run(context.Background(), os.Args)
 	if err != nil {
 		// app.Run already exits for errors implementing ErrorCoder,
 		// so we only handle generic errors with code 1 here.
