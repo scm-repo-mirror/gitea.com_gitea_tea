@@ -21,6 +21,8 @@ var Tags = ""
 // SDK holds the sdk version from go.mod
 var SDK = ""
 
+// App creates and returns a tea Command with all subcommands set
+// it was separated from main so docs can be generated for it
 func App() *cli.Command {
 	// make parsing tea --version easier, by printing /just/ the version string
 	cli.VersionPrinter = func(c *cli.Command) { fmt.Fprintln(c.Writer, c.Version) }
@@ -53,7 +55,6 @@ func App() *cli.Command {
 			&CmdRepoClone,
 
 			&CmdAdmin,
-			// &cmd.CmdDocs,
 		},
 		EnableShellCompletion: true,
 	}
