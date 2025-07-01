@@ -4,6 +4,7 @@
 package context
 
 import (
+	"context"
 	"testing"
 
 	"code.gitea.io/sdk/gitea"
@@ -11,82 +12,72 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-// mockCommand creates a command with set integer values for testing
-type mockCommand struct {
-	*cli.Command
-	values map[string]int
-}
-
-func (m *mockCommand) Int(name string) int {
-	return m.values[name]
-}
-
-// TestGetListOptions tests the GetListOptions method which converts pagination flags to gitea.ListOptions
+// TestGetListOptions tests the GetListOptions method by creating real CLI commands with pagination flags
 func TestGetListOptions(t *testing.T) {
 	tests := []struct {
 		name     string
-		page     int
-		limit    int
+		args     []string
 		expected gitea.ListOptions
 	}{
 		{
-			name:  "default values (zero)",
-			page:  0,
-			limit: 0,
+			name: "default values",
+			args: []string{"test"},
 			expected: gitea.ListOptions{
-				Page:     0,
-				PageSize: 0,
+				Page:     1,  // default from flag
+				PageSize: 30, // default from flag
 			},
 		},
 		{
-			name:  "page only",
-			page:  2,
-			limit: 0,
+			name: "page only",
+			args: []string{"test", "--page", "2"},
 			expected: gitea.ListOptions{
 				Page:     2,
-				PageSize: 0,
+				PageSize: 30, // default from flag
 			},
 		},
 		{
-			name:  "limit only",
-			page:  0,
-			limit: 10,
+			name: "limit only",
+			args: []string{"test", "--limit", "10"},
 			expected: gitea.ListOptions{
-				Page:     1, // should default to 1 when limit is set but page is 0
+				Page:     1, // default from flag
 				PageSize: 10,
 			},
 		},
 		{
-			name:  "both page and limit",
-			page:  3,
-			limit: 15,
+			name: "both page and limit",
+			args: []string{"test", "--page", "3", "--limit", "15"},
 			expected: gitea.ListOptions{
 				Page:     3,
 				PageSize: 15,
 			},
 		},
 		{
-			name:  "negative limit should be normalized to 0",
-			page:  1,
-			limit: -5,
+			name: "short flags",
+			args: []string{"test", "-p", "5", "--lm", "20"},
 			expected: gitea.ListOptions{
-				Page:     1,
-				PageSize: 0,
+				Page:     5,
+				PageSize: 20,
 			},
 		},
 		{
-			name:  "zero page with limit should default page to 1",
-			page:  0,
-			limit: 25,
+			name: "zero page with limit",
+			args: []string{"test", "--page", "0", "--limit", "25"},
 			expected: gitea.ListOptions{
-				Page:     1,
+				Page:     1, // should be corrected to 1
 				PageSize: 25,
 			},
 		},
 		{
-			name:  "high values",
-			page:  100,
-			limit: 500,
+			name: "negative limit should be normalized",
+			args: []string{"test", "--page", "2", "--limit", "-5"},
+			expected: gitea.ListOptions{
+				Page:     2,
+				PageSize: 0, // negative should be normalized to 0
+			},
+		},
+		{
+			name: "high values",
+			args: []string{"test", "--page", "100", "--limit", "500"},
 			expected: gitea.ListOptions{
 				Page:     100,
 				PageSize: 500,
@@ -96,48 +87,40 @@ func TestGetListOptions(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			// Create a mock command that returns our test values
-			mockCmd := &mockCommand{
-				Command: &cli.Command{},
-				values: map[string]int{
-					"page":  tt.page,
-					"limit": tt.limit,
+			// Create the pagination flags directly (same as in cmd/flags/generic.go)
+			pageFlag := cli.IntFlag{
+				Name:    "page",
+				Aliases: []string{"p"},
+				Usage:   "specify page",
+				Value:   1,
+			}
+			limitFlag := cli.IntFlag{
+				Name:    "limit",
+				Aliases: []string{"lm"},
+				Usage:   "specify limit of items per page",
+				Value:   30,
+			}
+
+			// Create a real CLI command with the pagination flags
+			app := &cli.Command{
+				Flags: []cli.Flag{
+					&pageFlag,
+					&limitFlag,
+				},
+				Action: func(ctx context.Context, cmd *cli.Command) error {
+					// Create TeaContext and test GetListOptions
+					teaCtx := &TeaContext{Command: cmd}
+					result := teaCtx.GetListOptions()
+
+					assert.Equal(t, tt.expected.Page, result.Page, "Page mismatch")
+					assert.Equal(t, tt.expected.PageSize, result.PageSize, "PageSize mismatch")
+					return nil
 				},
 			}
 
-			// Override the Command interface to return our mock values
-			result := gitea.ListOptions{
-				Page:     mockCmd.Int("page"),
-				PageSize: mockCmd.Int("limit"),
-			}
-
-			// Apply the same logic as GetListOptions
-			if result.PageSize < 0 {
-				result.PageSize = 0
-			}
-			if result.PageSize != 0 && result.Page == 0 {
-				result.Page = 1
-			}
-
-			assert.Equal(t, tt.expected.Page, result.Page, "Page mismatch")
-			assert.Equal(t, tt.expected.PageSize, result.PageSize, "PageSize mismatch")
+			// Run the command with the test arguments
+			err := app.Run(context.Background(), tt.args)
+			assert.NoError(t, err)
 		})
 	}
-}
-
-// TestGetListOptionsActual tests the actual GetListOptions method with a real command
-func TestGetListOptionsActual(t *testing.T) {
-	// Create a context with a real command
-	ctx := &TeaContext{
-		Command: &cli.Command{},
-	}
-
-	// Test the method exists and returns the expected structure
-	result := ctx.GetListOptions()
-
-	// Since we can't easily mock the Int() method in this test framework,
-	// we just verify the method returns the expected type and doesn't panic
-	assert.IsType(t, gitea.ListOptions{}, result, "GetListOptions should return gitea.ListOptions")
-	assert.GreaterOrEqual(t, result.Page, 0, "Page should not be negative")
-	assert.GreaterOrEqual(t, result.PageSize, 0, "PageSize should not be negative")
 }
