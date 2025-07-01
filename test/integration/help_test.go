@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-// TestPaginationFlags tests that pagination flags work correctly across different commands
-func TestPaginationFlags(t *testing.T) {
-	// Test cases for different commands that support pagination
+// TestHelpFlags tests that pagination flags work correctly across different commands
+func TestHelpFlags(t *testing.T) {
+	// Test cases for different commands that support help
 	testCases := []struct {
 		name          string
 		args          []string
