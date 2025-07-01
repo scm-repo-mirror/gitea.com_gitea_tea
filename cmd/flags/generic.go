@@ -39,7 +39,8 @@ var OutputFlag = cli.StringFlag{
 var PaginationPageFlag = cli.IntFlag{
 	Name:    "page",
 	Aliases: []string{"p"},
-	Usage:   "specify page, default is 1",
+	Usage:   "specify page",
+	Value:   1,
 }
 
 // PaginationLimitFlag provides flag for pagination options
@@ -47,6 +48,7 @@ var PaginationLimitFlag = cli.IntFlag{
 	Name:    "limit",
 	Aliases: []string{"lm"},
 	Usage:   "specify limit of items per page",
+	Value:   30,
 }
 
 // LoginOutputFlags defines login and output flags that should
