@@ -46,7 +46,6 @@
    SETUP:
      logins, login                  Log in to a Gitea server
      logout                         Log out from a Gitea server
-     shellcompletion, autocomplete  Install shell completion for tea
      whoami                         Show current logged in user
 
  OPTIONS
