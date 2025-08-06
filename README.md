@@ -257,7 +257,7 @@ Output the script to path/to/autocomplete/tea.ps1 an run it.
 
 ## Compilation
 
-Make sure you have a current go version installed (1.13 or newer).
+Make sure you have a current go version installed (1.23 or newer).
 
 - To compile the source yourself with the recommended flags & tags:
   ```sh
