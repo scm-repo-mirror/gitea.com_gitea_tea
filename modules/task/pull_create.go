@@ -23,7 +23,12 @@ var (
 )
 
 // CreatePull creates a PR in the given repo and prints the result
-func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, opts *gitea.CreateIssueOption) (err error) {
+func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, isDraft bool, autoMerge bool, opts *gitea.CreateIssueOption) (err error) {
+	return CreatePullWithTemplate(ctx, base, head, allowMaintainerEdits, isDraft, autoMerge, "", false, nil, nil, false, opts)
+}
+
+// CreatePullWithTemplate creates a PR with template support
+func CreatePullWithTemplate(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, isDraft bool, autoMerge bool, templateName string, noTemplate bool, reviewers []string, teamReviewers []string, autoReviewers bool, opts *gitea.CreateIssueOption) (err error) {
 	// default is default branch
 	if len(base) == 0 {
 		base, err = GetDefaultPRBase(ctx.Login, ctx.Owner, ctx.Repo)
@@ -59,6 +64,53 @@ func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits
 		return fmt.Errorf("title is required")
 	}
 
+	// Apply PR template if requested and not disabled
+	if !noTemplate {
+		templates, err := FindPRTemplates(ctx)
+		if err == nil && len(templates) > 0 {
+			var selectedTemplate *PRTemplate
+
+			if templateName != "" {
+				// Find specific template by name
+				for _, template := range templates {
+					if strings.EqualFold(template.Name, templateName) || strings.EqualFold(template.DisplayName, templateName) {
+						selectedTemplate = template
+						break
+					}
+				}
+				if selectedTemplate == nil {
+					fmt.Printf("Warning: Template '%s' not found. Available templates:\n", templateName)
+					for _, template := range templates {
+						fmt.Printf("  - %s\n", template.Name)
+					}
+				}
+			} else if len(templates) == 1 {
+				// Auto-select single template
+				selectedTemplate = templates[0]
+				fmt.Printf("Using PR template: %s\n", selectedTemplate.Name)
+			} else if len(templates) > 1 {
+				// Interactive selection for multiple templates
+				selectedTemplate = SelectPRTemplate(templates)
+			}
+
+			// Apply selected template
+			if selectedTemplate != nil {
+				if err := ApplyPRTemplate(selectedTemplate, opts, ctx); err != nil {
+					fmt.Printf("Warning: Failed to apply template: %v\n", err)
+				} else {
+					if selectedTemplate.About != "" {
+						fmt.Printf("Applied template: %s - %s\n", selectedTemplate.Name, selectedTemplate.About)
+					}
+				}
+			}
+		}
+	}
+
+	// Add WIP prefix for draft PRs
+	if isDraft && !IsWIPTitle(opts.Title) {
+		opts.Title = "WIP: " + opts.Title
+	}
+
 	client := ctx.Login.Client()
 
 	pr, _, err := client.CreatePullRequest(ctx.Owner, ctx.Repo, gitea.CreatePullRequestOption{
@@ -81,6 +133,36 @@ func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits
 		})
 		if err != nil {
 			return fmt.Errorf("could not enable maintainer edit on pull: %v", err)
+		}
+	}
+
+	// Enable auto-merge if requested
+	if autoMerge && !isDraft {
+		fmt.Printf("Enabling auto-merge for PR #%d...\n", pr.Index)
+		merged, _, err := client.MergePullRequest(ctx.Owner, ctx.Repo, pr.Index, gitea.MergePullRequestOption{
+			MergeWhenChecksSucceed: true,
+		})
+		if err != nil {
+			fmt.Printf("Warning: Could not enable auto-merge: %v\n", err)
+		} else if merged {
+			fmt.Printf("PR #%d merged immediately\n", pr.Index)
+		} else {
+			fmt.Printf("Auto-merge enabled for PR #%d - will merge when checks pass\n", pr.Index)
+		}
+	} else if autoMerge && isDraft {
+		fmt.Printf("Note: Auto-merge will be enabled when PR is marked as ready for review\n")
+	}
+
+	// Assign reviewers if requested
+	if len(reviewers) > 0 || len(teamReviewers) > 0 || autoReviewers {
+		config := GetDefaultReviewAssignmentConfig()
+		config.DefaultReviewers = reviewers
+		config.TeamReviewers = teamReviewers
+		config.UseCodeOwners = autoReviewers
+		
+		err := AssignReviewers(ctx, pr.Index, config)
+		if err != nil {
+			fmt.Printf("Warning: Failed to assign reviewers: %v\n", err)
 		}
 	}
 
@@ -151,5 +233,41 @@ func GetDefaultPRTitle(header string) string {
 	title = strings.Title(strings.ToLower(title))
 	title = consecutive.ReplaceAllString(title, " ")
 
+	return title
+}
+
+// IsWIPTitle checks if a title contains WIP prefixes
+func IsWIPTitle(title string) bool {
+	title = strings.ToUpper(strings.TrimSpace(title))
+	return strings.HasPrefix(title, "WIP:") ||
+		strings.HasPrefix(title, "[WIP]") ||
+		strings.HasPrefix(title, "WIP ") ||
+		strings.HasPrefix(title, "DRAFT:") ||
+		strings.HasPrefix(title, "[DRAFT]")
+}
+
+// AddWIPPrefix adds WIP prefix to a title if not already present
+func AddWIPPrefix(title string) string {
+	if IsWIPTitle(title) {
+		return title
+	}
+	return "WIP: " + title
+}
+
+// RemoveWIPPrefix removes WIP prefixes from a title
+func RemoveWIPPrefix(title string) string {
+	prefixes := []string{"WIP:", "[WIP]", "WIP ", "DRAFT:", "[DRAFT]", "Draft:"}
+	
+	// Trim spaces first to handle padded titles
+	title = strings.TrimSpace(title)
+	
+	for _, prefix := range prefixes {
+		// Case insensitive removal
+		if strings.HasPrefix(strings.ToUpper(title), strings.ToUpper(prefix)) {
+			title = strings.TrimSpace(title[len(prefix):])
+			break
+		}
+	}
+	
 	return title
 }

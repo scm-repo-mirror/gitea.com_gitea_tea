@@ -32,6 +32,7 @@ var CmdRepos = cli.Command{
 		&repos.CmdRepoFork,
 		&repos.CmdRepoMigrate,
 		&repos.CmdRepoRm,
+		&repos.CmdReposSettings,
 	},
 	Flags: repos.CmdReposListFlags,
 }

@@ -39,6 +39,11 @@
      organizations, organization, org    List, create, delete organizations
      repos, repo                         Show repository details
      comment, c                          Add a comment to an issue / pr
+     teams, team                         Manage organization teams
+     collaborators, collaborator         Manage repository collaborators
+     webhooks, webhook                   Manage repository webhooks
+     actions, action                     Manage Actions secrets and variables
+     deploykeys, deploykey              Manage repository deploy keys
    HELPERS:
      open, o                         Open something of the repository in web browser
      notifications, notification, n  Show notifications
@@ -56,16 +61,26 @@
    tea login add                       # add a login once to get started
 
    tea pulls                           # list open pulls for the repo in $PWD
+   tea pulls dashboard                 # launch interactive PR dashboard
+   tea pulls analytics --time-range 7d # show PR analytics for last week
    tea pulls --repo $HOME/foo          # list open pulls for the repo in $HOME/foo
    tea pulls --remote upstream         # list open pulls for the repo pointed at by
                                        # your local "upstream" git remote
    # list open pulls for any gitea repo at the given login instance
    tea pulls --repo gitea/tea --login gitea.com
 
+   tea pulls merge-strategies smart 123       # smart merge PR 123
+   tea pulls depends add 123 456              # PR 123 depends on PR 456
+   tea pulls webhooks create --template ci-cd # create CI/CD webhook
+   tea pulls bulk close --filter stale       # close stale PRs
+
    tea milestone issues 0.7.0          # view open issues for milestone '0.7.0'
    tea issue 189                       # view contents of issue 189
    tea open 189                        # open web ui for issue 189
    tea open milestones                 # open web ui for milestones
+
+   tea teams create developers         # create a development team
+   tea actions secrets create API_KEY "value" # create Actions secret
 
    # send gitea desktop notifications every 5 minutes (bash + libnotify)
    while :; do tea notifications --mine -o simple | xargs -i notify-send {}; sleep 300; done
@@ -76,8 +91,130 @@
    More info about Gitea itself on https://about.gitea.com.
 ```
 
-- [Compare features with other git forge CLIs](./FEATURE-COMPARISON.md)
+- [Compare features with other git forge CLIs](./docs/features/comparison.md)
 - tea uses [code.gitea.io/sdk](https://code.gitea.io/sdk) and interacts with the Gitea API.
+
+## Advanced Pull Request Management
+
+Tea now includes comprehensive pull request management features:
+
+### Interactive Dashboard
+```bash
+tea pulls dashboard                     # Launch interactive PR dashboard
+tea pulls dashboard --auto-refresh     # Enable auto-refresh monitoring
+tea pulls dashboard --filter open      # Filter by PR state
+```
+
+### Analytics & Reporting
+```bash
+tea pulls analytics                     # Show PR analytics and team metrics
+tea pulls analytics --format json      # Export analytics as JSON
+tea pulls analytics --time-range 30d   # Analyze last 30 days
+```
+
+### Advanced Merge Strategies
+```bash
+tea pulls merge-strategies smart 123   # Smart merge based on PR characteristics
+tea pulls merge-strategies batch --all-ready  # Batch merge ready PRs
+tea pulls merge-strategies policy apply 123 --policy strict  # Apply merge policies
+```
+
+### Dependency Management
+```bash
+tea pulls depends add 123 456          # PR 123 depends on PR 456
+tea pulls depends list                 # Show all dependencies
+tea pulls depends graph --format dot   # Visualize dependency graph
+```
+
+### Webhook Integration
+```bash
+tea pulls webhooks create --template ci-cd  # Create CI/CD webhook
+tea pulls webhooks list                     # List PR-specific webhooks
+tea pulls webhooks test 123                 # Test webhook configuration
+```
+
+### Auto-merge & Templates
+```bash
+tea pulls automerge 123 --style squash     # Enable auto-merge
+tea pulls templates list                   # Show available PR templates
+tea pulls create --template feature       # Create PR with template
+```
+
+### Enhanced PR Operations
+```bash
+tea pulls status 123 --watch             # Monitor PR check status
+tea pulls sync --strategy rebase          # Sync PR with target branch
+tea pulls bulk close --filter stale      # Bulk operations on multiple PRs
+```
+
+## Repository Management
+
+### Team Management
+```bash
+tea teams create developers --description "Development team"
+tea teams add-member developers alice      # Add team member
+tea teams add-repo developers myrepo       # Grant team access to repo
+```
+
+### Collaborator Management
+```bash
+tea collaborators add alice --permission write  # Add collaborator
+tea collaborators list --format table          # List all collaborators
+tea collaborators permission alice read        # Change permissions
+```
+
+### Deploy Keys
+```bash
+tea deploykeys add "CI Key" --key ~/.ssh/id_rsa.pub  # Add deploy key
+tea deploykeys list                                  # List all keys
+tea deploykeys remove "CI Key"                       # Remove key
+```
+
+### Actions & CI/CD
+```bash
+tea actions secrets create API_KEY "secret-value"  # Create secret
+tea actions variables set ENV_VAR "production"     # Set variable
+tea actions secrets list                           # List all secrets
+```
+
+### Webhook Management
+```bash
+tea webhooks create --url https://example.com/hook --events push,pull_request
+tea webhooks list --format json                    # Export webhook config
+tea webhooks update 123 --events push              # Update webhook events
+```
+
+## Documentation
+
+Comprehensive documentation is available in the [docs/](./docs/) folder:
+
+### User Guide
+- [Getting Started](./docs/user-guide/getting-started.md) - Installation and basic setup
+- [Basic Commands](./docs/user-guide/basic-commands.md) - Essential tea commands
+- [Configuration](./docs/user-guide/configuration.md) - Setting up tea for your workflow
+
+### Features
+- [Pull Request Management](./docs/features/pull-requests.md) - Complete PR workflow management
+- [Advanced Merge Strategies](./docs/features/merge-strategies.md) - Smart merging and policies
+- [Repository Management](./docs/features/repositories.md) - Teams, collaborators, and settings
+- [Webhook Integration](./docs/features/webhooks.md) - Complete webhook setup guide
+- [CI/CD Integration](./docs/features/cicd.md) - Actions, secrets, and automation
+- [Dependency Management](./docs/features/dependencies.md) - PR dependency workflows
+
+### Examples
+- [Workflow Examples](./docs/examples/workflows.md) - Common workflow patterns
+- [CI/CD Examples](./docs/examples/cicd.md) - Integration examples
+- [Automation Scripts](./docs/examples/automation.md) - Automation examples
+
+### Getting Started with Advanced Features
+
+1. **Enable PR Dashboard**: `tea pulls dashboard` for real-time monitoring
+2. **Set up Analytics**: `tea pulls analytics` to track team performance
+3. **Configure Auto-merge**: `tea pulls automerge --help` for automated merging
+4. **Create Webhooks**: `tea pulls webhooks create --template ci-cd` for CI integration
+5. **Manage Dependencies**: `tea pulls depends --help` for complex PR workflows
+
+For complete documentation, visit the [Documentation Index](./docs/index.md).
 
 ## Installation
 

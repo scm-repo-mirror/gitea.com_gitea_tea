@@ -5,6 +5,7 @@ package pulls
 
 import (
 	stdctx "context"
+	"strings"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
@@ -36,6 +37,35 @@ var CmdPullsCreate = cli.Command{
 			Usage:   "Enable maintainers to push to the base branch of created pull",
 			Value:   true,
 		},
+		&cli.BoolFlag{
+			Name:    "draft",
+			Aliases: []string{"wip"},
+			Usage:   "Create pull request as draft (WIP)",
+		},
+		&cli.BoolFlag{
+			Name:    "auto-merge",
+			Usage:   "Enable auto-merge when all checks pass",
+		},
+		&cli.BoolFlag{
+			Name:  "no-template",
+			Usage: "Skip PR template selection",
+		},
+		&cli.StringFlag{
+			Name:  "template",
+			Usage: "Use specific PR template by name",
+		},
+		&cli.StringFlag{
+			Name:  "reviewers",
+			Usage: "Comma-separated list of usernames to request reviews from",
+		},
+		&cli.StringFlag{
+			Name:  "team-reviewers",
+			Usage: "Comma-separated list of team slugs to request reviews from",
+		},
+		&cli.BoolFlag{
+			Name:  "auto-reviewers",
+			Usage: "Automatically assign reviewers based on CODEOWNERS",
+		},
 	}, flags.IssuePRCreateFlags...),
 }
 
@@ -53,11 +83,36 @@ func runPullsCreate(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	return task.CreatePull(
+	// Parse reviewers
+	var reviewers []string
+	if reviewerStr := ctx.String("reviewers"); reviewerStr != "" {
+		reviewers = strings.Split(reviewerStr, ",")
+		for i, r := range reviewers {
+			reviewers[i] = strings.TrimSpace(r)
+		}
+	}
+
+	// Parse team reviewers
+	var teamReviewers []string
+	if teamReviewerStr := ctx.String("team-reviewers"); teamReviewerStr != "" {
+		teamReviewers = strings.Split(teamReviewerStr, ",")
+		for i, tr := range teamReviewers {
+			teamReviewers[i] = strings.TrimSpace(tr)
+		}
+	}
+
+	return task.CreatePullWithTemplate(
 		ctx,
 		ctx.String("base"),
 		ctx.String("head"),
 		ctx.Bool("allow-maintainer-edits"),
+		ctx.Bool("draft"),
+		ctx.Bool("auto-merge"),
+		ctx.String("template"),
+		ctx.Bool("no-template"),
+		reviewers,
+		teamReviewers,
+		ctx.Bool("auto-reviewers"),
 		opts,
 	)
 }

@@ -5,6 +5,8 @@ package pulls
 
 import (
 	stdctx "context"
+	"fmt"
+	"time"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
@@ -39,25 +41,74 @@ var CmdPullsMerge = cli.Command{
 			Aliases: []string{"m"},
 			Usage:   "Merge commit message",
 		},
+		&cli.BoolFlag{
+			Name:    "auto",
+			Aliases: []string{"auto-merge"},
+			Usage:   "Enable auto-merge when all checks pass",
+		},
+		&cli.BoolFlag{
+			Name:  "delete-branch",
+			Usage: "Delete head branch after merge",
+		},
+		&cli.BoolFlag{
+			Name:  "force",
+			Usage: "Force merge even if checks are failing",
+		},
+		&cli.BoolFlag{
+			Name:  "wait-for-checks",
+			Usage: "Wait for CI/CD checks to complete before merging",
+		},
+		&cli.IntFlag{
+			Name:  "timeout",
+			Usage: "Timeout for waiting for checks in seconds",
+			Value: 1800, // 30 minutes
+		},
 	}, flags.AllDefaultFlags...),
-	Action: func(_ stdctx.Context, cmd *cli.Command) error {
-		ctx := context.InitCommand(cmd)
-		ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
+	Action: RunPullsMerge,
+}
 
-		if ctx.Args().Len() != 1 {
-			// If no PR index is provided, try interactive mode
-			return interact.MergePull(ctx)
-		}
+// RunPullsMerge merges a PR with CI/CD integration
+func RunPullsMerge(_ stdctx.Context, cmd *cli.Command) error {
+	ctx := context.InitCommand(cmd)
+	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 
-		idx, err := utils.ArgToIndex(ctx.Args().First())
+	if ctx.Args().Len() != 1 {
+		// If no PR index is provided, try interactive mode
+		return interact.MergePull(ctx)
+	}
+
+	idx, err := utils.ArgToIndex(ctx.Args().First())
+	if err != nil {
+		return err
+	}
+
+	client := ctx.Login.Client()
+	
+	// If wait-for-checks is enabled, wait for checks to complete first
+	if ctx.Bool("wait-for-checks") && !ctx.Bool("force") {
+		pr, _, err := client.GetPullRequest(ctx.Owner, ctx.Repo, idx)
 		if err != nil {
-			return err
+			return fmt.Errorf("could not get pull request: %w", err)
 		}
 
-		return task.PullMerge(ctx.Login, ctx.Owner, ctx.Repo, idx, gitea.MergePullRequestOption{
-			Style:   gitea.MergeStyle(ctx.String("style")),
-			Title:   ctx.String("title"),
-			Message: ctx.String("message"),
-		})
-	},
+		fmt.Printf("Waiting for CI/CD checks to complete for PR #%d...\n", pr.Index)
+		
+		timeout := time.Duration(ctx.Int("timeout")) * time.Second
+		err = waitForChecks(client, ctx, pr, timeout, 30*time.Second, false, true)
+		if err != nil {
+			return fmt.Errorf("checks failed or timed out: %w", err)
+		}
+		
+		fmt.Println("✅ All checks passed, proceeding with merge...")
+	}
+
+	// Proceed with the merge
+	return task.PullMerge(ctx.Login, ctx.Owner, ctx.Repo, idx, gitea.MergePullRequestOption{
+		Style:                  gitea.MergeStyle(ctx.String("style")),
+		Title:                  ctx.String("title"),
+		Message:                ctx.String("message"),
+		MergeWhenChecksSucceed: ctx.Bool("auto"),
+		DeleteBranchAfterMerge: ctx.Bool("delete-branch"),
+		ForceMerge:             ctx.Bool("force"),
+	})
 }

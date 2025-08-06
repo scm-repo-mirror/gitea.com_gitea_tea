@@ -18,11 +18,26 @@ var ciStatusSymbols = map[gitea.StatusState]string{
 	gitea.StatusFailure: "❌ ",
 }
 
+// isWIPTitle checks if a title contains WIP prefixes
+func isWIPTitle(title string) bool {
+	title = strings.ToUpper(strings.TrimSpace(title))
+	return strings.HasPrefix(title, "WIP:") ||
+		strings.HasPrefix(title, "[WIP]") ||
+		strings.HasPrefix(title, "WIP ") ||
+		strings.HasPrefix(title, "DRAFT:") ||
+		strings.HasPrefix(title, "[DRAFT]")
+}
+
 // PullDetails print an pull rendered to stdout
 func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *gitea.CombinedStatus) {
 	base := pr.Base.Name
 	head := formatPRHead(pr)
 	state := formatPRState(pr)
+	
+	// Add WIP indicator to state if applicable
+	if isWIPTitle(pr.Title) && pr.State == gitea.StateOpen {
+		state = "draft"
+	}
 
 	out := fmt.Sprintf(
 		"# #%d %s (%s)\n@%s created %s\t**%s** <- **%s**\n\n%s\n\n",
@@ -209,6 +224,13 @@ func (x printablePull) FormatField(field string, machineReadable bool) string {
 	case "url":
 		return x.HTMLURL
 	case "title":
+		if machineReadable {
+			return x.Title
+		}
+		// Add visual indicator for WIP/draft PRs in human-readable output
+		if isWIPTitle(x.Title) {
+			return "[WIP] " + x.Title
+		}
 		return x.Title
 	case "body":
 		return x.Body

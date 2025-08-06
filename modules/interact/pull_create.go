@@ -16,6 +16,8 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 	var (
 		base, head           string
 		allowMaintainerEdits bool
+		isDraft              bool
+		autoMerge            bool
 	)
 
 	// owner, repo
@@ -56,6 +58,16 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 		return err
 	}
 
+	promptC = &survey.Confirm{Message: "Create as draft/WIP pull request", Default: false}
+	if err := survey.AskOne(promptC, &isDraft); err != nil {
+		return err
+	}
+
+	promptC = &survey.Confirm{Message: "Enable auto-merge when all checks pass", Default: false}
+	if err := survey.AskOne(promptC, &autoMerge); err != nil {
+		return err
+	}
+
 	head = task.GetHeadSpec(headOwner, headBranch, ctx.Owner)
 
 	opts := gitea.CreateIssueOption{Title: task.GetDefaultPRTitle(head)}
@@ -68,5 +80,7 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 		base,
 		head,
 		allowMaintainerEdits,
+		isDraft,
+		autoMerge,
 		&opts)
 }
