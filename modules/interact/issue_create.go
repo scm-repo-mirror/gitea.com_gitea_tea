@@ -22,18 +22,12 @@ func IsQuitting(err error) bool {
 func CreateIssue(login *config.Login, owner, repo string) error {
 	owner, repo, err := promptRepoSlug(owner, repo)
 	if err != nil {
-		if err == huh.ErrUserAborted {
-			return nil // user quit
-		}
 		return err
 	}
 	printTitleAndContent("Target repo:", owner+"/"+repo)
 
 	var opts gitea.CreateIssueOption
 	if err := promptIssueProperties(login, owner, repo, &opts); err != nil {
-		if err == huh.ErrUserAborted {
-			return nil // user quit
-		}
 		return err
 	}
 

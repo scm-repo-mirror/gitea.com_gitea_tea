@@ -8,6 +8,7 @@ import (
 
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/task"
+	"code.gitea.io/tea/modules/theme"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/charmbracelet/huh"
@@ -46,7 +47,7 @@ func CreateMilestone(login *config.Login, owner, repo string) error {
 				}).
 				Value(&deadline),
 		),
-	).Run(); err != nil {
+	).WithTheme(theme.GetTheme()).Run(); err != nil {
 		return err
 	}
 
