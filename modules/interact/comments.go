@@ -10,6 +10,7 @@ import (
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
+	"code.gitea.io/tea/modules/theme"
 
 	"github.com/charmbracelet/huh"
 	"golang.org/x/term"
@@ -50,6 +51,7 @@ func ShowCommentsPaginated(ctx *context.TeaContext, idx int64, totalComments int
 		if err := huh.NewConfirm().
 			Title(prompt).
 			Value(&loadComments).
+			WithTheme(theme.GetTheme()).
 			Run(); err != nil {
 			return err
 		} else if !loadComments {

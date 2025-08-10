@@ -51,7 +51,11 @@ func CreateMilestone(login *config.Login, owner, repo string) error {
 		return err
 	}
 
-	deadlineTM, _ := time.Parse("2006-01-02", deadline)
+	var deadlineTM *time.Time
+	if deadline != "" {
+		tm, _ := time.Parse("2006-01-02", deadline)
+		deadlineTM = &tm
+	}
 
 	return task.CreateMilestone(
 		login,
@@ -59,6 +63,6 @@ func CreateMilestone(login *config.Login, owner, repo string) error {
 		repo,
 		title,
 		description,
-		&deadlineTM,
+		deadlineTM,
 		gitea.StateOpen)
 }
