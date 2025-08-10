@@ -15,7 +15,7 @@ import (
 func CreatePull(ctx *context.TeaContext) (err error) {
 	var (
 		base, head           string
-		allowMaintainerEdits bool = true
+		allowMaintainerEdits = true
 	)
 
 	// owner, repo

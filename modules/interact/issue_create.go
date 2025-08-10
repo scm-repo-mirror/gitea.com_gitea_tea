@@ -14,6 +14,7 @@ import (
 	"github.com/charmbracelet/huh"
 )
 
+// IsQuitting checks if the user has aborted the interactive prompt
 func IsQuitting(err error) bool {
 	return err == huh.ErrUserAborted
 }

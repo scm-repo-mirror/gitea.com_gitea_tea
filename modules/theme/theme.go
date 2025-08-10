@@ -17,6 +17,7 @@ var giteaTheme = func() *huh.Theme {
 	return theme
 }()
 
+// GetTheme returns the Gitea theme for Huh
 func GetTheme() *huh.Theme {
 	return giteaTheme
 }
