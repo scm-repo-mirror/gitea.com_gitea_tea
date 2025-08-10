@@ -4,6 +4,7 @@
 package interact
 
 import (
+	"fmt"
 	"time"
 
 	"code.gitea.io/tea/modules/config"
@@ -23,6 +24,7 @@ func CreateMilestone(login *config.Login, owner, repo string) error {
 	if err != nil {
 		return err
 	}
+	printTitleAndContent("Target repo:", fmt.Sprintf("%s/%s", owner, repo))
 
 	if err := huh.NewForm(
 		huh.NewGroup(
