@@ -82,17 +82,20 @@ func promptIssueEditProperties(ctx *context.TeaContext, o *task.EditIssueOption)
 	printTitleAndContent("Issue title:", *o.Title)
 
 	// description
-	if err = NewMultiline(Multiline{
-		Message:             "Issue description:",
-		Default:             *o.Body,
-		Syntax:              "md",
-		UseEditor:           config.GetPreferences().Editor,
-		EditorAppendDefault: true,
-		EditorHideDefault:   true,
-	}, o.Body); err != nil {
+	if err := huh.NewForm(
+		huh.NewGroup(
+			huh.NewText().
+				Title("Issue description(markdown):").
+				ExternalEditor(config.GetPreferences().Editor).
+				EditorExtension("md").
+				Value(o.Body),
+		),
+	).
+		WithTheme(theme.GetTheme()).
+		Run(); err != nil {
 		return err
 	}
-	printTitleAndContent("Issue description:", *o.Body)
+	printTitleAndContent("Issue description(markdown):", *o.Body)
 
 	// wait until selectables are fetched
 	selectables := <-selectableChan

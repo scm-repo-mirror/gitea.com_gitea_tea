@@ -6,10 +6,12 @@ package interact
 import (
 	"fmt"
 	"os"
+	"strconv"
 
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/task"
+	"code.gitea.io/tea/modules/theme"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/charmbracelet/huh"
@@ -34,9 +36,11 @@ func ReviewPull(ctx *context.TeaContext, idx int64) error {
 	if err := huh.NewConfirm().
 		Title("Review / comment the diff?").
 		Value(&reviewDiff).
+		WithTheme(theme.GetTheme()).
 		Run(); err != nil {
 		return err
 	}
+	printTitleAndContent("Review / comment the diff?", strconv.FormatBool(reviewDiff))
 
 	if reviewDiff {
 		if codeComments, err = DoDiffReview(ctx, idx); err != nil {
@@ -51,23 +55,27 @@ func ReviewPull(ctx *context.TeaContext, idx int64) error {
 		Title("Your assessment:").
 		Options(huh.NewOptions(reviewStateOptions...)...).
 		Value(&stateString).
+		WithTheme(theme.GetTheme()).
 		Run(); err != nil {
 		return err
 	}
+	printTitleAndContent("Your assessment:", stateString)
 
 	state = reviewStates[stateString]
 
 	// comment
-	form := huh.NewText().
-		Title("Concluding comment:").
+	field := huh.NewText().
+		Title("Concluding comment(markdown):").
 		ExternalEditor(config.GetPreferences().Editor).
-		EditorExtension("md")
+		EditorExtension("md").
+		Value(&comment)
 	if (state == gitea.ReviewStateComment && len(codeComments) == 0) || state == gitea.ReviewStateRequestChanges {
-		form = form.Validate(huh.ValidateNotEmpty())
+		field = field.Validate(huh.ValidateNotEmpty())
 	}
-	if err := form.Value(&comment).Run(); err != nil {
+	if err := huh.NewForm(huh.NewGroup(field)).WithTheme(theme.GetTheme()).Run(); err != nil {
 		return err
 	}
+	printTitleAndContent("Concluding comment(markdown):", comment)
 
 	return task.CreatePullReview(ctx, idx, state, comment, codeComments)
 }

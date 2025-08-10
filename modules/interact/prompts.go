@@ -13,29 +13,6 @@ import (
 	"github.com/charmbracelet/huh"
 )
 
-// Multiline represents options for a prompt that expects multiline input
-type Multiline struct {
-	Message             string
-	Default             string
-	Syntax              string
-	UseEditor           bool
-	EditorAppendDefault bool
-	EditorHideDefault   bool
-}
-
-// NewMultiline creates a prompt that switches between the inline multiline text
-// and a texteditor based prompt
-func NewMultiline(opts Multiline, res *string) error {
-	*res = opts.Default
-	return huh.NewText().
-		Title(opts.Message).
-		ExternalEditor(opts.UseEditor).
-		EditorExtension(opts.Syntax).
-		Value(res).
-		WithTheme(theme.GetTheme()).
-		Run()
-}
-
 // PromptPassword asks for a password and blocks until input was made.
 func PromptPassword(name string) (pass string, err error) {
 	err = huh.NewInput().

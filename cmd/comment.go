@@ -15,6 +15,7 @@ import (
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
 	"code.gitea.io/tea/modules/print"
+	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
 
 	"code.gitea.io/sdk/gitea"
@@ -57,11 +58,15 @@ func runAddComment(_ stdctx.Context, cmd *cli.Command) error {
 			body = strings.Join([]string{body, string(bodyStdin)}, "\n\n")
 		}
 	} else if len(body) == 0 {
-		if err := huh.NewText().
-			Title("Comment:").
-			ExternalEditor(config.GetPreferences().Editor).
-			EditorExtension("md").
-			Value(&body).
+		if err := huh.NewForm(
+			huh.NewGroup(
+				huh.NewText().
+					Title("Comment(markdown):").
+					ExternalEditor(config.GetPreferences().Editor).
+					EditorExtension("md").
+					Value(&body),
+			),
+		).WithTheme(theme.GetTheme()).
 			Run(); err != nil {
 			return err
 		}

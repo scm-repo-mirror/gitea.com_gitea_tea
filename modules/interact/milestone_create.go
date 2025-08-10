@@ -33,7 +33,7 @@ func CreateMilestone(login *config.Login, owner, repo string) error {
 				Validate(huh.ValidateNotEmpty()).
 				Value(&title),
 			huh.NewText().
-				Title("Milestone description:").
+				Title("Milestone description(markdown):").
 				ExternalEditor(config.GetPreferences().Editor).
 				EditorExtension("md").
 				Value(&description),
