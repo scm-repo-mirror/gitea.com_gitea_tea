@@ -12,7 +12,7 @@ import (
 	"code.gitea.io/tea/modules/task"
 
 	"code.gitea.io/sdk/gitea"
-	"github.com/AlecAivazis/survey/v2"
+	"github.com/charmbracelet/huh"
 )
 
 var reviewStates = map[string]gitea.ReviewStateType{
@@ -30,11 +30,14 @@ func ReviewPull(ctx *context.TeaContext, idx int64) error {
 	var err error
 
 	// codeComments
-	var reviewDiff bool
-	promptDiff := &survey.Confirm{Message: "Review / comment the diff?", Default: true}
-	if err = survey.AskOne(promptDiff, &reviewDiff); err != nil {
+	reviewDiff := true
+	if err := huh.NewConfirm().
+		Title("Review / comment the diff?").
+		Value(&reviewDiff).
+		Run(); err != nil {
 		return err
 	}
+
 	if reviewDiff {
 		if codeComments, err = DoDiffReview(ctx, idx); err != nil {
 			fmt.Printf("Error during diff review: %s\n", err)
@@ -44,23 +47,25 @@ func ReviewPull(ctx *context.TeaContext, idx int64) error {
 
 	// state
 	var stateString string
-	promptState := &survey.Select{Message: "Your assessment:", Options: reviewStateOptions, VimMode: true}
-	if err = survey.AskOne(promptState, &stateString); err != nil {
+	if err := huh.NewSelect[string]().
+		Title("Your assessment:").
+		Options(huh.NewOptions(reviewStateOptions...)...).
+		Value(&stateString).
+		Run(); err != nil {
 		return err
 	}
+
 	state = reviewStates[stateString]
 
 	// comment
-	var promptOpts survey.AskOpt
+	form := huh.NewText().
+		Title("Concluding comment:").
+		ExternalEditor(config.GetPreferences().Editor).
+		EditorExtension("md")
 	if (state == gitea.ReviewStateComment && len(codeComments) == 0) || state == gitea.ReviewStateRequestChanges {
-		promptOpts = survey.WithValidator(survey.Required)
+		form = form.Validate(huh.ValidateNotEmpty())
 	}
-	err = survey.AskOne(NewMultiline(Multiline{
-		Message:   "Concluding comment:",
-		Syntax:    "md",
-		UseEditor: config.GetPreferences().Editor,
-	}), &comment, promptOpts)
-	if err != nil {
+	if err := form.Value(&comment).Run(); err != nil {
 		return err
 	}
 
