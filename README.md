@@ -108,9 +108,9 @@ gitea can use many different authentication schemes, and not every authenticatio
 
 2. Do whatever it takes to log in to gitea in your web browser. Any MFA, IDP, or whatever else should be available this way.
 
-3. In gitea settings generate an application token with at least '''user read''' permissions. If you want to do anything useful with the token add additional permissions/scopes.
+3. In gitea settings generate an application token with at least **user read** permissions. If you want to do anything useful with the token add additional permissions/scopes.
 
-4. Run 'tea login add', select '''application token''' authentication when asked for authentication type, and answer '''yes''' to the question if you have a token. Paste the generated token when asked for one.
+4. Run `tea login add`, select **application token** authentication when asked for authentication type, and answer **yes** to the question if you have a token. Paste the generated token when asked for one.
 
 You should now be logged in to your gitea instance from tea.
 
