@@ -56,7 +56,7 @@ func TestCreateRepoObjectFormat(t *testing.T) {
 				Aliases:  []string{"repo"},
 				Commands: []*cli.Command{&CmdRepoCreate},
 			}
-			args := append([]string{"tea", "repos", "create"}, tt.args...)
+			args := append([]string{"repos", "create"}, tt.args...)
 
 			err := reposCmd.Run(context.Background(), args)
 			if tt.wantErr {

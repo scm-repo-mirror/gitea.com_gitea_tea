@@ -89,8 +89,9 @@ var CmdRepoCreate = cli.Command{
 			Usage: "select trust model (committer,collaborator,collaborator+committer)",
 		},
 		&cli.StringFlag{
-			Name:  "object-format",
-			Usage: "select git object format (sha1,sha256)",
+			Name:     "object-format",
+			Required: false,
+			Usage:    "select git object format (sha1,sha256)",
 		},
 	}, flags.LoginOutputFlags...),
 }
