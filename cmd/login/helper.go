@@ -5,15 +5,18 @@ package login
 
 import (
 	"bufio"
+	"context"
 	"fmt"
 	"log"
 	"net/url"
 	"os"
 	"strings"
+	"time"
 
+	"code.gitea.io/tea/modules/auth"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/task"
-	"github.com/urfave/cli/v2"
+	"github.com/urfave/cli/v3"
 )
 
 // CmdLoginHelper represents to login a gitea helper.
@@ -23,19 +26,19 @@ var CmdLoginHelper = cli.Command{
 	Usage:       "Git helper",
 	Description: `Git helper`,
 	Hidden:      true,
-	Subcommands: []*cli.Command{
+	Commands: []*cli.Command{
 		{
 			Name:        "store",
 			Description: "Command drops",
 			Aliases:     []string{"erase"},
-			Action: func(ctx *cli.Context) error {
+			Action: func(_ context.Context, _ *cli.Command) error {
 				return nil
 			},
 		},
 		{
 			Name:        "setup",
 			Description: "Setup helper to tea authenticate",
-			Action: func(ctx *cli.Context) error {
+			Action: func(_ context.Context, _ *cli.Command) error {
 				logins, err := config.GetLogins()
 				if err != nil {
 					return err
@@ -56,7 +59,7 @@ var CmdLoginHelper = cli.Command{
 		{
 			Name:        "get",
 			Description: "Get token to auth",
-			Action: func(cmd *cli.Context) error {
+			Action: func(_ context.Context, cmd *cli.Command) error {
 				wants := map[string]string{}
 				s := bufio.NewScanner(os.Stdin)
 				for s.Scan() {
@@ -91,13 +94,29 @@ var CmdLoginHelper = cli.Command{
 				}
 
 				userConfig := config.GetLoginByHost(wants["host"])
-				if len(userConfig.Token) == 0 {
+				if userConfig == nil {
+					log.Fatal("host not exists")
+				} else if len(userConfig.Token) == 0 {
 					log.Fatal("User no set")
 				}
 
 				host, err := url.Parse(userConfig.URL)
 				if err != nil {
 					return err
+				}
+
+				if userConfig.TokenExpiry > 0 && time.Now().Unix() > userConfig.TokenExpiry {
+					// Token is expired, refresh it
+					err = auth.RefreshAccessToken(userConfig)
+					if err != nil {
+						return err
+					}
+
+					// Once token is refreshed, get the latest from the updated config
+					refreshedConfig := config.GetLoginByHost(wants["host"])
+					if refreshedConfig != nil {
+						userConfig = refreshedConfig
+					}
 				}
 
 				_, err = fmt.Fprintf(os.Stdout, "protocol=%s\nhost=%s\nusername=%s\npassword=%s\n", host.Scheme, host.Host, userConfig.User, userConfig.Token)
