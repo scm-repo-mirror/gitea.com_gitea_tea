@@ -9,6 +9,7 @@ import (
 	"log"
 	"os"
 	"path"
+	"strconv"
 	"strings"
 	"time"
 
@@ -21,9 +22,7 @@ import (
 	"github.com/urfave/cli/v2"
 )
 
-var (
-	errNotAGiteaRepo = errors.New("No Gitea login found. You might want to specify --repo (and --login) to work outside of a repository")
-)
+var errNotAGiteaRepo = errors.New("No Gitea login found. You might want to specify --repo (and --login) to work outside of a repository")
 
 // TeaContext contains all context derived during command initialization and wraps cli.Context
 type TeaContext struct {
@@ -129,6 +128,10 @@ func InitCommand(ctx *cli.Context) *TeaContext {
 	// override config user with env variable
 	envLogin := GetLoginByEnvVar()
 	if envLogin != nil {
+		_, err := utils.ValidateAuthenticationMethod(envLogin.URL, envLogin.Token, "", "", false, "", "")
+		if err != nil {
+			log.Fatal(err.Error())
+		}
 		c.Login = envLogin
 	}
 
@@ -239,15 +242,21 @@ func contextFromLocalRepo(repoPath, remoteValue string) (*git.TeaRepo, *config.L
 	return repo, nil, "", errNotAGiteaRepo
 }
 
+// GetLoginByEnvVar returns a login based on environment variables, or nil if no login can be created
 func GetLoginByEnvVar() *config.Login {
 	var token string
 
 	giteaToken := os.Getenv("GITEA_TOKEN")
 	githubToken := os.Getenv("GH_TOKEN")
-	giteaInstanceUrl := os.Getenv("GITEA_INSTANCE_URL")
+	giteaInstanceURL := os.Getenv("GITEA_INSTANCE_URL")
+	instanceInsecure := os.Getenv("GITEA_INSTANCE_INSECURE")
+	insecure := false
+	if len(instanceInsecure) > 0 {
+		insecure, _ = strconv.ParseBool(instanceInsecure)
+	}
 
 	// if no tokens are set, or no instance url for gitea fail fast
-	if len(giteaInstanceUrl) == 0 || (len(giteaToken) == 0 && len(githubToken) == 0) {
+	if len(giteaInstanceURL) == 0 || (len(giteaToken) == 0 && len(githubToken) == 0) {
 		return nil
 	}
 
@@ -256,16 +265,11 @@ func GetLoginByEnvVar() *config.Login {
 		token = githubToken
 	}
 
-	serverURL, err := utils.ValidateAuthenticationMethod(giteaInstanceUrl, token, "", "", false, "", "")
-	if err != nil {
-		_ = fmt.Errorf("%v", err)
-	}
-
-	login := &config.Login{
-		Name:              "TEMP_GITEA_AUTH",
-		URL:               serverURL.String(),
+	return &config.Login{
+		Name:              "GITEA_LOGIN_VIA_ENV",
+		URL:               giteaInstanceURL,
 		Token:             token,
-		Insecure:          true, // TODO revalidate decision
+		Insecure:          insecure,
 		SSHKey:            "",
 		SSHCertPrincipal:  "",
 		SSHKeyFingerprint: "",
@@ -273,6 +277,4 @@ func GetLoginByEnvVar() *config.Login {
 		Created:           time.Now().Unix(),
 		VersionCheck:      false,
 	}
-
-	return login
 }

@@ -1,4 +1,4 @@
-// Copyright 2020 The Gitea Authors. All rights reserved.
+// Copyright 2024 The Gitea Authors. All rights reserved.
 // SPDX-License-Identifier: MIT
 
 package utils
@@ -8,6 +8,7 @@ import (
 	"net/url"
 )
 
+// ValidateAuthenticationMethod checks the provided authentication method parameters
 func ValidateAuthenticationMethod(
 	giteaURL string,
 	token string,
