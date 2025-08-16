@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"strings"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
@@ -74,7 +75,10 @@ func runPullsCreate(_ stdctx.Context, cmd *cli.Command) error {
 
 	// no args -> interactive mode
 	if ctx.NumFlags() == 0 {
-		return interact.CreatePull(ctx)
+		if err := interact.CreatePull(ctx); err != nil && !interact.IsQuitting(err) {
+			return err
+		}
+		return nil
 	}
 
 	// else use args to create PR
@@ -101,11 +105,16 @@ func runPullsCreate(_ stdctx.Context, cmd *cli.Command) error {
 		}
 	}
 
+	var allowMaintainerEdits *bool
+	if ctx.IsSet("allow-maintainer-edits") {
+		allowMaintainerEdits = gitea.OptionalBool(ctx.Bool("allow-maintainer-edits"))
+	}
+
 	return task.CreatePullWithTemplate(
 		ctx,
 		ctx.String("base"),
 		ctx.String("head"),
-		ctx.Bool("allow-maintainer-edits"),
+		allowMaintainerEdits,
 		ctx.Bool("draft"),
 		ctx.Bool("auto-merge"),
 		ctx.String("template"),
