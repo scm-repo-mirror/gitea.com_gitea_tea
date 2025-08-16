@@ -23,12 +23,12 @@ var (
 )
 
 // CreatePull creates a PR in the given repo and prints the result
-func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, isDraft bool, autoMerge bool, opts *gitea.CreateIssueOption) (err error) {
-	return CreatePullWithTemplate(ctx, base, head, allowMaintainerEdits, isDraft, autoMerge, "", false, nil, nil, false, opts)
+func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits *bool, opts *gitea.CreateIssueOption) (err error) {
+	return CreatePullWithTemplate(ctx, base, head, allowMaintainerEdits, false, false, "", false, nil, nil, false, opts)
 }
 
 // CreatePullWithTemplate creates a PR with template support
-func CreatePullWithTemplate(ctx *context.TeaContext, base, head string, allowMaintainerEdits bool, isDraft bool, autoMerge bool, templateName string, noTemplate bool, reviewers []string, teamReviewers []string, autoReviewers bool, opts *gitea.CreateIssueOption) (err error) {
+func CreatePullWithTemplate(ctx *context.TeaContext, base, head string, allowMaintainerEdits *bool, isDraft bool, autoMerge bool, templateName string, noTemplate bool, reviewers []string, teamReviewers []string, autoReviewers bool, opts *gitea.CreateIssueOption) (err error) {
 	// default is default branch
 	if len(base) == 0 {
 		base, err = GetDefaultPRBase(ctx.Login, ctx.Owner, ctx.Repo)
@@ -127,9 +127,9 @@ func CreatePullWithTemplate(ctx *context.TeaContext, base, head string, allowMai
 		return fmt.Errorf("could not create PR from %s to %s:%s: %s", head, ctx.Owner, base, err)
 	}
 
-	if pr.AllowMaintainerEdit != allowMaintainerEdits {
+	if allowMaintainerEdits != nil && pr.AllowMaintainerEdit != *allowMaintainerEdits {
 		pr, _, err = client.EditPullRequest(ctx.Owner, ctx.Repo, pr.Index, gitea.EditPullRequestOption{
-			AllowMaintainerEdit: gitea.OptionalBool(allowMaintainerEdits),
+			AllowMaintainerEdit: allowMaintainerEdits,
 		})
 		if err != nil {
 			return fmt.Errorf("could not enable maintainer edit on pull: %v", err)
