@@ -81,6 +81,7 @@
 
    tea teams create developers         # create a development team
    tea actions secrets create API_KEY "value" # create Actions secret
+   tea actions variables set API_URL https://api.example.com  # set Actions variable
 
    # send gitea desktop notifications every 5 minutes (bash + libnotify)
    while :; do tea notifications --mine -o simple | xargs -i notify-send {}; sleep 300; done
