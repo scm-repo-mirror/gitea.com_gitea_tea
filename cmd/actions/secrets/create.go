@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strings"
 	"syscall"
 
@@ -93,4 +94,80 @@ func runSecretsCreate(ctx stdctx.Context, cmd *cli.Command) error {
 
 	fmt.Printf("Secret '%s' created successfully\n", secretName)
 	return nil
+}
+
+// validateSecretName validates that a secret name follows GitHub Actions/Gitea Actions conventions
+func validateSecretName(name string) error {
+	if name == "" {
+		return fmt.Errorf("secret name cannot be empty")
+	}
+
+	// Check for reserved prefixes
+	reservedPrefixes := []string{"GITHUB_", "GITEA_"}
+	for _, prefix := range reservedPrefixes {
+		if strings.HasPrefix(name, prefix) {
+			return fmt.Errorf("secret name cannot start with reserved prefix %s", prefix)
+		}
+	}
+
+	// Secret names must be uppercase alphanumeric with underscores only
+	// and cannot start with a number
+	validNamePattern := regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
+	if !validNamePattern.MatchString(name) {
+		return fmt.Errorf("secret name must contain only uppercase letters, numbers, and underscores, and cannot start with a number")
+	}
+
+	return nil
+}
+
+// validateSecretValue validates that a secret value is acceptable
+func validateSecretValue(value string) error {
+	trimmed := strings.TrimSpace(value)
+	if trimmed == "" {
+		return fmt.Errorf("secret value cannot be empty or whitespace only")
+	}
+
+	// Check for reasonable size limit (64KB)
+	if len(value) > 65536 {
+		return fmt.Errorf("secret value is too large (maximum 64KB)")
+	}
+
+	return nil
+}
+
+// getSecretSource determines how to get the secret value and validates inputs
+func getSecretSource(cmd *cli.Command, args []string) (secretName, secretValue string, needsPrompt bool, err error) {
+	if len(args) == 0 {
+		return "", "", false, fmt.Errorf("secret name is required")
+	}
+
+	if len(args) > 2 {
+		return "", "", false, fmt.Errorf("too many arguments")
+	}
+
+	secretName = args[0]
+
+	// Validate secret name
+	if err := validateSecretName(secretName); err != nil {
+		return "", "", false, err
+	}
+
+	// Determine value source
+	if cmd.String("file") != "" {
+		// Will read from file
+		return secretName, "", false, nil
+	} else if cmd.Bool("stdin") {
+		// Will read from stdin
+		return secretName, "", false, nil
+	} else if len(args) == 2 {
+		// Value provided as argument
+		secretValue = args[1]
+		if err := validateSecretValue(secretValue); err != nil {
+			return "", "", false, err
+		}
+		return secretName, secretValue, false, nil
+	}
+
+	// Will need interactive prompt
+	return secretName, "", true, nil
 }
