@@ -43,6 +43,7 @@ COMMANDS:
     repos, repo                       Show repository details
     branches, branch, b               Consult branches
     comment, c                        Add a comment to an issue / pr
+    webhooks, webhook                 Manage repository webhooks
 
   HELPERS:
     open, o                         Open something of the repository in web browser
@@ -76,6 +77,9 @@ EXAMPLES
   tea issue 189                       # view contents of issue 189
   tea open 189                        # open web ui for issue 189
   tea open milestones                 # open web ui for milestones
+
+  tea webhooks list                   # list repository webhooks
+  tea webhooks create https://example.com/hook --events push,pull_request
 
   # send gitea desktop notifications every 5 minutes (bash + libnotify)
   while :; do tea notifications --mine -o simple | xargs -i notify-send {}; sleep 300; done
