@@ -52,11 +52,11 @@ func TestDeleteCommandFlags(t *testing.T) {
 
 func TestDeleteConfirmationLogic(t *testing.T) {
 	tests := []struct {
-		name           string
-		confirmFlag    bool
-		userResponse   string
-		shouldDelete   bool
-		shouldPrompt   bool
+		name         string
+		confirmFlag  bool
+		userResponse string
+		shouldDelete bool
+		shouldPrompt bool
 	}{
 		{
 			name:         "Confirm flag set - should delete",
@@ -247,15 +247,15 @@ func TestDeletePromptMessage(t *testing.T) {
 	}
 
 	expectedElements := []string{
-		"123",                                // webhook ID
-		"https://example.com/webhook",        // webhook URL
-		"Are you sure",                       // confirmation prompt
-		"[y/N]",                             // yes/no options with default No
+		"123",                         // webhook ID
+		"https://example.com/webhook", // webhook URL
+		"Are you sure",                // confirmation prompt
+		"[y/N]",                       // yes/no options with default No
 	}
 
 	// Simulate the prompt message format using webhook data
 	promptMessage := "Are you sure you want to delete webhook " + string(rune(webhook.ID+'0')) + " (" + webhook.Config["url"] + ")? [y/N] "
-	
+
 	// For testing purposes, use the expected format
 	if webhook.ID > 9 {
 		promptMessage = "Are you sure you want to delete webhook 123 (https://example.com/webhook)? [y/N] "
@@ -422,7 +422,7 @@ func TestDeleteSuccessMessage(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Simulate the success message format
 			message := "Webhook " + string(rune(tt.webhookID+'0')) + " deleted successfully\n"
-			
+
 			// For multi-digit numbers, we need proper string conversion
 			if tt.webhookID > 9 {
 				// This is a simplified test - in real code, strconv.FormatInt would be used
@@ -436,7 +436,7 @@ func TestDeleteSuccessMessage(t *testing.T) {
 
 func TestDeleteCancellationMessage(t *testing.T) {
 	expectedMessage := "Deletion cancelled."
-	
+
 	assert.NotEmpty(t, expectedMessage)
 	assert.Contains(t, expectedMessage, "cancelled")
 	assert.NotContains(t, expectedMessage, "\n", "Cancellation message should not end with newline")
