@@ -14,7 +14,7 @@ import (
 
 func TestWebhooksList(t *testing.T) {
 	now := time.Now()
-	
+
 	hooks := []*gitea.Hook{
 		{
 			ID:   1,
@@ -37,18 +37,18 @@ func TestWebhooksList(t *testing.T) {
 			Updated: now,
 		},
 		{
-			ID:     3,
-			Type:   "discord",
-			Config: nil,
-			Events: []string{"pull_request", "pull_request_review_approved"},
-			Active: true,
+			ID:      3,
+			Type:    "discord",
+			Config:  nil,
+			Events:  []string{"pull_request", "pull_request_review_approved"},
+			Active:  true,
 			Updated: now,
 		},
 	}
 
 	// Test that function doesn't panic with various output formats
 	outputFormats := []string{"table", "csv", "json", "yaml", "simple", "tsv"}
-	
+
 	for _, format := range outputFormats {
 		t.Run("Format_"+format, func(t *testing.T) {
 			// Should not panic
@@ -62,7 +62,7 @@ func TestWebhooksList(t *testing.T) {
 func TestWebhooksListEmpty(t *testing.T) {
 	// Test with empty hook list
 	hooks := []*gitea.Hook{}
-	
+
 	assert.NotPanics(t, func() {
 		WebhooksList(hooks, "table")
 	})
@@ -77,7 +77,7 @@ func TestWebhooksListNil(t *testing.T) {
 
 func TestWebhookDetails(t *testing.T) {
 	now := time.Now()
-	
+
 	tests := []struct {
 		name string
 		hook *gitea.Hook
@@ -191,7 +191,7 @@ func TestWebhookEventsTruncation(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			eventsStr := strings.Join(tt.events, ",")
-			
+
 			if len(eventsStr) > tt.maxLength {
 				assert.True(t, tt.shouldTruncate, "Events string should be truncated")
 				truncated := eventsStr[:tt.maxLength-3] + "..."
@@ -228,7 +228,7 @@ func TestWebhookActiveStatus(t *testing.T) {
 			if !tt.active {
 				symbol = "✗"
 			}
-			
+
 			assert.Equal(t, tt.expectedSymbol, symbol)
 		})
 	}
@@ -236,11 +236,11 @@ func TestWebhookActiveStatus(t *testing.T) {
 
 func TestWebhookConfigHandling(t *testing.T) {
 	tests := []struct {
-		name           string
-		config         map[string]string
-		expectedURL    string
-		hasSecret      bool
-		hasAuthHeader  bool
+		name          string
+		config        map[string]string
+		expectedURL   string
+		hasSecret     bool
+		hasAuthHeader bool
 	}{
 		{
 			name: "Config with all fields",
@@ -304,7 +304,7 @@ func TestWebhookTableHeaders(t *testing.T) {
 	expectedHeaders := []string{
 		"ID",
 		"Type",
-		"URL", 
+		"URL",
 		"Events",
 		"Active",
 		"Updated",
@@ -324,7 +324,7 @@ func TestWebhookTableHeaders(t *testing.T) {
 func TestWebhookTypeValues(t *testing.T) {
 	validTypes := []string{
 		"gitea",
-		"gogs", 
+		"gogs",
 		"slack",
 		"discord",
 		"dingtalk",
@@ -363,18 +363,18 @@ func TestWebhookDetailsFormatting(t *testing.T) {
 
 	// Test that all expected fields are included in details
 	expectedElements := []string{
-		"123",                             // webhook ID
-		"gitea",                          // webhook type
-		"true",                           // active status
-		"https://example.com/webhook",    // URL
-		"json",                           // content type
-		"post",                           // HTTP method
-		"main,develop",                   // branch filter
-		"(configured)",                   // secret indicator
-		"(configured)",                   // auth header indicator
-		"push, pull_request, issues",     // events list
+		"123",                         // webhook ID
+		"gitea",                       // webhook type
+		"true",                        // active status
+		"https://example.com/webhook", // URL
+		"json",                        // content type
+		"post",                        // HTTP method
+		"main,develop",                // branch filter
+		"(configured)",                // secret indicator
+		"(configured)",                // auth header indicator
+		"push, pull_request, issues",  // events list
 	}
-	
+
 	// Verify elements exist (placeholder test)
 	assert.Greater(t, len(expectedElements), 0, "Should have expected elements")
 

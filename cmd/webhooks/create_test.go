@@ -14,7 +14,7 @@ import (
 
 func TestValidateWebhookType(t *testing.T) {
 	validTypes := []string{"gitea", "gogs", "slack", "discord", "dingtalk", "telegram", "msteams", "feishu", "wechatwork", "packagist"}
-	
+
 	for _, validType := range validTypes {
 		t.Run("Valid_"+validType, func(t *testing.T) {
 			hookType := gitea.HookType(validType)
@@ -68,7 +68,7 @@ func TestParseWebhookEvents(t *testing.T) {
 			for i, event := range eventsList {
 				events[i] = strings.TrimSpace(event)
 			}
-			
+
 			assert.Equal(t, tt.expected, events)
 		})
 	}
@@ -76,13 +76,13 @@ func TestParseWebhookEvents(t *testing.T) {
 
 func TestWebhookConfigConstruction(t *testing.T) {
 	tests := []struct {
-		name              string
-		url               string
-		secret            string
-		branchFilter      string
-		authHeader        string
-		expectedKeys      []string
-		expectedValues    map[string]string
+		name           string
+		url            string
+		secret         string
+		branchFilter   string
+		authHeader     string
+		expectedKeys   []string
+		expectedValues map[string]string
 	}{
 		{
 			name:         "Basic config",
@@ -340,7 +340,7 @@ func TestCreateCommandFlags(t *testing.T) {
 	// Test flag existence
 	expectedFlags := []string{
 		"type",
-		"secret", 
+		"secret",
 		"events",
 		"active",
 		"branch-filter",

@@ -31,7 +31,7 @@ func TestListOutputFormats(t *testing.T) {
 	// Test that various output formats are supported through the output flag
 	supportedFormats := []string{
 		"table",
-		"csv", 
+		"csv",
 		"simple",
 		"tsv",
 		"yaml",
@@ -116,7 +116,7 @@ func TestListSorting(t *testing.T) {
 	sortFields := []string{
 		"id",
 		"type",
-		"url", 
+		"url",
 		"active",
 		"created",
 		"updated",
@@ -146,7 +146,7 @@ func TestListFiltering(t *testing.T) {
 		},
 		{
 			name:        "Filter by type - slack",
-			filterType:  "type", 
+			filterType:  "type",
 			filterValue: "slack",
 			valid:       true,
 		},
@@ -202,7 +202,7 @@ func TestListCommandStructure(t *testing.T) {
 	assert.NotEmpty(t, cmd.Usage)
 	assert.NotEmpty(t, cmd.Description)
 	assert.NotNil(t, cmd.Action)
-	
+
 	// Verify aliases
 	assert.Greater(t, len(cmd.Aliases), 0, "List command should have aliases")
 	for _, alias := range cmd.Aliases {
@@ -222,7 +222,7 @@ func TestListErrorHandling(t *testing.T) {
 			description: "Should handle network connectivity issues",
 		},
 		{
-			name:        "Authentication error", 
+			name:        "Authentication error",
 			description: "Should handle authentication failures",
 		},
 		{
@@ -251,7 +251,7 @@ func TestListTableHeaders(t *testing.T) {
 	// Test expected table headers for webhook list output
 	expectedHeaders := []string{
 		"ID",
-		"Type", 
+		"Type",
 		"URL",
 		"Events",
 		"Active",
@@ -316,7 +316,7 @@ func TestListEventFormatting(t *testing.T) {
 					eventStr += "," + tt.events[i]
 				}
 			}
-			
+
 			if len(eventStr) > tt.maxLength && tt.maxLength > 3 {
 				eventStr = eventStr[:tt.maxLength-3] + "..."
 			}

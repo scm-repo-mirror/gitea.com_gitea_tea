@@ -30,7 +30,7 @@ func TestUpdateCommandFlags(t *testing.T) {
 	expectedFlags := []string{
 		"url",
 		"secret",
-		"events", 
+		"events",
 		"active",
 		"inactive",
 		"branch-filter",
@@ -113,7 +113,7 @@ func TestUpdateActiveInactiveFlags(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			// Simulate the logic from runWebhooksUpdate
 			active := tt.originalActive
-			
+
 			if tt.activeSet {
 				active = tt.activeValue
 			} else if tt.inactiveSet {
@@ -149,7 +149,7 @@ func TestUpdateConfigPreservation(t *testing.T) {
 			expectedConfig: map[string]string{
 				"url":                  "https://new.example.com/webhook",
 				"secret":               "old-secret",
-				"branch_filter":        "main", 
+				"branch_filter":        "main",
 				"authorization_header": "Bearer old-token",
 				"http_method":          "post",
 				"content_type":         "json",
@@ -165,7 +165,7 @@ func TestUpdateConfigPreservation(t *testing.T) {
 				"url":                  "https://old.example.com/webhook",
 				"secret":               "new-secret",
 				"branch_filter":        "main",
-				"authorization_header": "X-Token: new-token", 
+				"authorization_header": "X-Token: new-token",
 				"http_method":          "post",
 				"content_type":         "json",
 			},
@@ -180,7 +180,7 @@ func TestUpdateConfigPreservation(t *testing.T) {
 				"secret":               "old-secret",
 				"branch_filter":        "",
 				"authorization_header": "Bearer old-token",
-				"http_method":          "post", 
+				"http_method":          "post",
 				"content_type":         "json",
 			},
 		},
@@ -265,7 +265,7 @@ func TestUpdateEventsHandling(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			events := tt.originalEvents
-			
+
 			if tt.setEvents {
 				eventsList := []string{}
 				if tt.newEvents != "" {
@@ -441,12 +441,12 @@ func TestUpdateFlagTypes(t *testing.T) {
 	cmd := &CmdWebhooksUpdate
 
 	flagTypes := map[string]string{
-		"url":                "string",
-		"secret":             "string", 
-		"events":             "string",
-		"active":             "bool",
-		"inactive":           "bool",
-		"branch-filter":      "string",
+		"url":                  "string",
+		"secret":               "string",
+		"events":               "string",
+		"active":               "bool",
+		"inactive":             "bool",
+		"branch-filter":        "string",
 		"authorization-header": "string",
 	}
 
@@ -469,4 +469,3 @@ func TestUpdateFlagTypes(t *testing.T) {
 		assert.True(t, found, "Flag %s not found", flagName)
 	}
 }
-
