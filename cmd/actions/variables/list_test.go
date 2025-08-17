@@ -12,7 +12,7 @@ func TestVariablesListFlags(t *testing.T) {
 
 	// Test that required flags exist
 	expectedFlags := []string{"output", "remote", "login", "repo"}
-	
+
 	for _, flagName := range expectedFlags {
 		found := false
 		for _, flag := range cmd.Flags {
@@ -21,7 +21,7 @@ func TestVariablesListFlags(t *testing.T) {
 				break
 			}
 		}
-		
+
 		if !found {
 			t.Errorf("Expected flag %s not found in CmdVariablesList", flagName)
 		}
@@ -48,13 +48,13 @@ func TestVariablesListFlags(t *testing.T) {
 func TestVariablesListValidation(t *testing.T) {
 	// Basic validation that the command accepts the expected arguments
 	// More detailed testing would require mocking the Gitea client
-	
+
 	// Test that list command doesn't require arguments
 	args := []string{}
 	if len(args) > 0 {
 		t.Error("List command should not require arguments")
 	}
-	
+
 	// Test that extra arguments are ignored
 	extraArgs := []string{"extra", "args"}
 	if len(extraArgs) > 0 {

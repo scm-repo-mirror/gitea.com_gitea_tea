@@ -108,7 +108,7 @@ func TestGetVariableSourceArgs(t *testing.T) {
 				}
 				return
 			}
-			
+
 			if len(tt.args) > 2 {
 				if !tt.wantErr {
 					t.Error("Expected error for too many args")
@@ -141,8 +141,8 @@ func TestVariableNameValidation(t *testing.T) {
 		"Invalid-Dashes",
 		"INVALID SPACES",
 		"123_STARTS_WITH_NUMBER",
-		"",             // Empty
-		"INVALID!@#",   // Special chars
+		"",           // Empty
+		"INVALID!@#", // Special chars
 	}
 
 	for _, name := range validNames {

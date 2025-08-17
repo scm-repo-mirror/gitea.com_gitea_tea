@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"regexp"
 	"strings"
 
 	"code.gitea.io/tea/cmd/flags"
@@ -83,5 +84,34 @@ func runVariablesSet(ctx stdctx.Context, cmd *cli.Command) error {
 	}
 
 	fmt.Printf("Variable '%s' set successfully\n", variableName)
+	return nil
+}
+
+// validateVariableName validates that a variable name follows the required format
+func validateVariableName(name string) error {
+	if name == "" {
+		return fmt.Errorf("variable name cannot be empty")
+	}
+
+	// Variable names can contain letters (upper/lower), numbers, and underscores
+	// Cannot start with a number
+	// Cannot contain spaces or special characters (except underscore)
+	validPattern := regexp.MustCompile(`^[A-Za-z_][A-Za-z0-9_]*$`)
+	if !validPattern.MatchString(name) {
+		return fmt.Errorf("variable name must contain only letters, numbers, and underscores, and cannot start with a number")
+	}
+
+	return nil
+}
+
+// validateVariableValue validates that a variable value is acceptable
+func validateVariableValue(value string) error {
+	// Variables can be empty or contain whitespace, unlike secrets
+
+	// Check for maximum size (64KB limit)
+	if len(value) > 65536 {
+		return fmt.Errorf("variable value cannot exceed 64KB")
+	}
+
 	return nil
 }

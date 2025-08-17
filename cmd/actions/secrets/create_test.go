@@ -108,7 +108,7 @@ func TestGetSecretSourceArgs(t *testing.T) {
 				}
 				return
 			}
-			
+
 			if len(tt.args) > 2 {
 				if !tt.wantErr {
 					t.Error("Expected error for too many args")
