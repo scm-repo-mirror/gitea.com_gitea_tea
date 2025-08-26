@@ -40,7 +40,7 @@ var OutputFlag = cli.StringFlag{
 
 var (
 	paging   gitea.ListOptions
-	ErrPage  = errors.New("page cannot be negative")
+	ErrPage  = errors.New("page cannot be smaller than 1")
 	ErrLimit = errors.New("limit cannot be negative")
 )
 
@@ -60,7 +60,7 @@ var PaginationPageFlag = cli.IntFlag{
 	Usage:   "specify page",
 	Value:   1,
 	Validator: func(i int) error {
-		if i < 0 {
+		if i < 1 && i != -1 {
 			return ErrPage
 		}
 		return nil
