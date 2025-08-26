@@ -177,9 +177,14 @@ func outputJSON(f io.Writer, headers []string, values [][]string) {
 		for j, val := range value {
 			v, err := json.Marshal(val)
 			if err != nil {
+				fmt.Printf("Failed to format JSON for value '%s': %v\n", val, err)
 				return
 			}
-			key, _ := json.Marshal(toSnakeCase(headers[j]))
+			key, err := json.Marshal(toSnakeCase(headers[j]))
+			if err != nil {
+				fmt.Printf("Failed to format JSON for header '%s': %v\n", headers[j], err)
+				return
+			}
 			fmt.Fprintf(f, "%s:%s", key, v)
 			if j != headersCount-1 {
 				fmt.Fprintln(f, ",")
