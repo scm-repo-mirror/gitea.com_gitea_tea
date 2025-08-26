@@ -39,15 +39,19 @@ var OutputFlag = cli.StringFlag{
 }
 
 var (
-	paging   gitea.ListOptions
-	ErrPage  = errors.New("page cannot be smaller than 1")
+	paging gitea.ListOptions
+	// ErrPage indicates that the provided page value is invalid (less than -1 or equal to 0).
+	ErrPage = errors.New("page cannot be smaller than 1")
+	// ErrLimit indicates that the provided limit value is invalid (negative).
 	ErrLimit = errors.New("limit cannot be negative")
 )
 
+// GetListOptions returns configured paging struct
 func GetListOptions() gitea.ListOptions {
 	return paging
 }
 
+// PaginationFlags provides all pagination related flags
 var PaginationFlags = []cli.Flag{
 	&PaginationPageFlag,
 	&PaginationLimitFlag,
