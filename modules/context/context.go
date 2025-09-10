@@ -13,11 +13,12 @@ import (
 	"strings"
 	"time"
 
-	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/git"
+	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
 
+	"github.com/charmbracelet/huh"
 	gogit "github.com/go-git/go-git/v5"
 	"github.com/urfave/cli/v3"
 )
@@ -33,22 +34,6 @@ type TeaContext struct {
 	Repo      string        // repo name as derived from context or provided in flag, optional
 	Output    string        // value of output flag
 	LocalRepo *git.TeaRepo  // is set if flags specified a local repo via --repo, or if $PWD is a git repo
-}
-
-// GetListOptions return ListOptions based on PaginationFlags
-func (ctx *TeaContext) GetListOptions() gitea.ListOptions {
-	page := ctx.Int("page")
-	limit := ctx.Int("limit")
-	if limit < 0 {
-		limit = 0
-	}
-	if limit != 0 && page == 0 {
-		page = 1
-	}
-	return gitea.ListOptions{
-		Page:     page,
-		PageSize: limit,
-	}
 }
 
 // GetRemoteRepoHTMLURL returns the web-ui url of the remote repo,
@@ -152,7 +137,18 @@ and then run your command again.`)
 			}
 			os.Exit(1)
 		}
-		fmt.Fprintf(os.Stderr, "NOTE: no gitea login detected, falling back to login '%s'\n", c.Login.Name)
+
+		fallback := false
+		if err := huh.NewConfirm().
+			Title(fmt.Sprintf("NOTE: no gitea login detected, whether falling back to login '%s'?", c.Login.Name)).
+			Value(&fallback).
+			WithTheme(theme.GetTheme()).
+			Run(); err != nil {
+			log.Fatalf("Get confirm failed: %v", err)
+		}
+		if !fallback {
+			os.Exit(1)
+		}
 	}
 
 	// parse reposlug (owner falling back to login owner if reposlug contains only repo name)
