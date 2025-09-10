@@ -13,6 +13,7 @@ import (
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/login"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 )
 
@@ -67,7 +68,7 @@ func TestCreateRepoObjectFormat(t *testing.T) {
 	giteaUserPasword := os.Getenv("GITEA_TEA_TEST_PASSWORD")
 	args := []string{"login", "add", "--name", "test", "--url", giteaURL, "--user", giteaUserName, "--password", giteaUserPasword}
 	err := loginCmd.Run(context.Background(), args)
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
 	err = loginCmd.Run(context.Background(), []string{"login", "list"})
 	assert.NoError(t, err)

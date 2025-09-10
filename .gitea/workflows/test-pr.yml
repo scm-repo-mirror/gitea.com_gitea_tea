@@ -4,9 +4,19 @@ on:
   - pull_request
 
 jobs:
+  govulncheck_job:
+    runs-on: ubuntu-latest
+    name: Run govulncheck
+    steps:
+      - id: govulncheck
+        uses: golang/govulncheck-action@v1
+        with:
+          work-dir: gitea
+          go-version-file: 'go.mod'
   check-and-test:
     runs-on: ubuntu-latest
     env:
+      HTTP_PROXY: ""
       GITEA_TEA_TEST_URL: "http://gitea:3000"
       GITEA_TEA_TEST_USERNAME: "test01"
       GITEA_TEA_TEST_PASSWORD: "test01"
@@ -24,13 +34,14 @@ jobs:
           make misspell-check
           make docs-check
           make build
+      - run: curl --noproxy "*" http://gitea:3000/api/v1/version # verify connection to instance
       - name: test and coverage
         run: |
           make test
           make unit-test-coverage
     services:
       gitea:
-        image: docker.gitea.com/gitea:1.24.4
+        image: docker.gitea.com/gitea:1.24.5
         cmd:
           - bash
           - -c

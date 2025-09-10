@@ -92,6 +92,12 @@ var CmdRepoCreate = cli.Command{
 			Name:     "object-format",
 			Required: false,
 			Usage:    "select git object format (sha1,sha256)",
+			Validator: func(v string) error {
+				if v != "sha1" && v != "sha256" {
+					return fmt.Errorf("invalid object format '%s', must be either 'sha1' or 'sha256'", v)
+				}
+				return nil
+			},
 		},
 	}, flags.LoginOutputFlags...),
 }
@@ -115,13 +121,6 @@ func runRepoCreate(_ stdctx.Context, cmd *cli.Command) error {
 			trustmodel = gitea.TrustModelCollaboratorCommitter
 		default:
 			return fmt.Errorf("unknown trustmodel type '%s'", ctx.String("trustmodel"))
-		}
-	}
-
-	if ctx.IsSet("object-format") {
-		format := ctx.String("object-format")
-		if format != "sha1" && format != "sha256" {
-			return fmt.Errorf("invalid object format '%s', must be either 'sha1' or 'sha256'", format)
 		}
 	}
 
