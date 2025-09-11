@@ -11,9 +11,8 @@ import (
 	"time"
 
 	"code.gitea.io/sdk/gitea"
-	"code.gitea.io/tea/cmd/login"
+	"code.gitea.io/tea/modules/task"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
 )
 
@@ -57,21 +56,13 @@ func TestCreateRepoObjectFormat(t *testing.T) {
 		},
 	}
 
-	loginCmd := &cli.Command{
-		Name: "login",
-		Commands: []*cli.Command{
-			&login.CmdLoginAdd,
-			&login.CmdLoginList,
-		},
-	}
 	giteaUserName := os.Getenv("GITEA_TEA_TEST_USERNAME")
 	giteaUserPasword := os.Getenv("GITEA_TEA_TEST_PASSWORD")
-	args := []string{"login", "add", "--name", "test", "--url", giteaURL, "--user", giteaUserName, "--password", giteaUserPasword}
-	err := loginCmd.Run(context.Background(), args)
-	require.NoError(t, err)
 
-	err = loginCmd.Run(context.Background(), []string{"login", "list"})
-	assert.NoError(t, err)
+	err := task.CreateLogin("test", "", giteaUserName, giteaUserPasword, "", "", "", giteaURL, "", "", true, false, false, false)
+	if err != nil && err.Error() != "login name 'test' has already been used" {
+		t.Fatal(err)
+	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
