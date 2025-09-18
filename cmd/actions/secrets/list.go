@@ -30,7 +30,7 @@ func RunSecretsList(ctx stdctx.Context, cmd *cli.Command) error {
 	client := c.Login.Client()
 
 	secrets, _, err := client.ListRepoActionSecret(c.Owner, c.Repo, gitea.ListRepoActionSecretOption{
-		ListOptions: c.GetListOptions(),
+		ListOptions: flags.GetListOptions(),
 	})
 	if err != nil {
 		return err
