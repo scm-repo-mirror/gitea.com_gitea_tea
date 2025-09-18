@@ -30,7 +30,7 @@ func RunWebhooksList(ctx stdctx.Context, cmd *cli.Command) error {
 	client := c.Login.Client()
 
 	hooks, _, err := client.ListRepoHooks(c.Owner, c.Repo, gitea.ListHooksOptions{
-		ListOptions: c.GetListOptions(),
+		ListOptions: flags.GetListOptions(),
 	})
 	if err != nil {
 		return err
