@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
@@ -27,7 +28,7 @@ var CmdReleaseAttachmentCreate = cli.Command{
 }
 
 func runReleaseAttachmentCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 	client := ctx.Login.Client()
 

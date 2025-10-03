@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"fmt"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
@@ -33,7 +34,7 @@ var CmdRepoFork = cli.Command{
 }
 
 func runRepoFork(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 	client := ctx.Login.Client()
 

@@ -7,8 +7,8 @@ import (
 	stdctx "context"
 	"fmt"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
-	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
 
 	"code.gitea.io/sdk/gitea"
@@ -103,7 +103,7 @@ var CmdRepoCreate = cli.Command{
 }
 
 func runRepoCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	client := ctx.Login.Client()
 	var (
 		repo       *gitea.Repository

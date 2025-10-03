@@ -9,8 +9,8 @@ import (
 	stdctx "context"
 
 	"code.gitea.io/sdk/gitea"
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
-	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
 	"code.gitea.io/tea/modules/task"
 	"github.com/araddon/dateparse"
@@ -50,7 +50,7 @@ var CmdMilestonesCreate = cli.Command{
 }
 
 func runMilestonesCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 
 	date := ctx.String("deadline")
 	deadline := &time.Time{}

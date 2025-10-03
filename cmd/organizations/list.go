@@ -7,8 +7,8 @@ import (
 	stdctx "context"
 
 	"code.gitea.io/sdk/gitea"
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
-	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
 	"github.com/urfave/cli/v3"
 )
@@ -29,7 +29,7 @@ var CmdOrganizationList = cli.Command{
 
 // RunOrganizationList list user organizations
 func RunOrganizationList(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	client := ctx.Login.Client()
 
 	userOrganizations, _, err := client.ListUserOrgs(ctx.Login.User, gitea.ListOrgsOptions{

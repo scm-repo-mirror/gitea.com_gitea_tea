@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"log"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
@@ -64,7 +65,7 @@ func listNotifications(_ stdctx.Context, cmd *cli.Command, status []gitea.Notify
 	var news []*gitea.NotificationThread
 	var err error
 
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	client := ctx.Login.Client()
 	all := ctx.Bool("mine")
 

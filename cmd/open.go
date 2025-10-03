@@ -8,6 +8,7 @@ import (
 	"path"
 	"strings"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	local_git "code.gitea.io/tea/modules/git"
@@ -28,7 +29,7 @@ var CmdOpen = cli.Command{
 }
 
 func runOpen(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 
 	var suffix string

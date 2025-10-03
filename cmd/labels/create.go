@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
@@ -46,7 +47,7 @@ var CmdLabelCreate = cli.Command{
 }
 
 func runLabelCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 
 	labelFile := ctx.String("file")
@@ -65,7 +66,7 @@ func runLabelCreate(_ stdctx.Context, cmd *cli.Command) error {
 		defer f.Close()
 
 		scanner := bufio.NewScanner(f)
-		var i = 1
+		i := 1
 		for scanner.Scan() {
 			line := scanner.Text()
 			color, name, description := splitLabelLine(line)

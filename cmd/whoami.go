@@ -6,7 +6,7 @@ package cmd
 import (
 	stdctx "context"
 
-	"code.gitea.io/tea/modules/context"
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/modules/print"
 	"github.com/urfave/cli/v3"
 )
@@ -19,7 +19,7 @@ var CmdWhoami = cli.Command{
 	Usage:       "Show current logged in user",
 	ArgsUsage:   " ", // command does not accept arguments
 	Action: func(_ stdctx.Context, cmd *cli.Command) error {
-		ctx := context.InitCommand(cmd)
+		ctx := base.InitCommand(cmd)
 		client := ctx.Login.Client()
 		user, _, _ := client.GetMyUserInfo()
 		print.UserDetails(user)

@@ -6,6 +6,7 @@ package cmd
 import (
 	stdctx "context"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/milestones"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
@@ -40,7 +41,7 @@ func runMilestones(ctx stdctx.Context, cmd *cli.Command) error {
 }
 
 func runMilestoneDetail(_ stdctx.Context, cmd *cli.Command, name string) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 	client := ctx.Login.Client()
 

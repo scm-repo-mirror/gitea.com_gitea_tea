@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
@@ -68,7 +69,7 @@ var CmdReleaseCreate = cli.Command{
 }
 
 func runReleaseCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
 
 	tag := ctx.String("tag")

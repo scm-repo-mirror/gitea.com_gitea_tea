@@ -7,7 +7,7 @@ import (
 	stdctx "context"
 
 	"code.gitea.io/tea/cmd/admin/users"
-	"code.gitea.io/tea/modules/context"
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/modules/print"
 	"github.com/urfave/cli/v3"
 )
@@ -44,7 +44,7 @@ var cmdAdminUsers = cli.Command{
 }
 
 func runAdminUserDetail(_ stdctx.Context, cmd *cli.Command, u string) error {
-	ctx := context.InitCommand(cmd)
+	ctx := base.InitCommand(cmd)
 	client := ctx.Login.Client()
 	user, _, err := client.GetUserInfo(u)
 	if err != nil {

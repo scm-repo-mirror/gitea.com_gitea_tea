@@ -7,9 +7,9 @@ import (
 	stdctx "context"
 	"fmt"
 
+	"code.gitea.io/tea/cmd/base"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/config"
-	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/debug"
 	"code.gitea.io/tea/modules/git"
 	"code.gitea.io/tea/modules/interact"
@@ -48,7 +48,7 @@ When a host is specified in the repo-slug, it will override the login specified 
 }
 
 func runRepoClone(ctx stdctx.Context, cmd *cli.Command) error {
-	teaCmd := context.InitCommand(cmd)
+	teaCmd := base.InitCommand(cmd)
 
 	args := teaCmd.Args()
 	if args.Len() < 1 {
