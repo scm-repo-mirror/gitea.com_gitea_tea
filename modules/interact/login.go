@@ -307,6 +307,7 @@ var tokenScopeOpts = []string{
 	string(gitea.AccessTokenScopeSudo),
 }
 
+// LoginSelect prompts the user to select a login if multiple are configured
 func LoginSelect() (*config.Login, error) {
 	logins, err := config.GetLogins()
 	if err != nil {
