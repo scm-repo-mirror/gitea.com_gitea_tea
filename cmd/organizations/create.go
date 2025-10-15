@@ -73,7 +73,7 @@ func RunOrganizationCreate(_ stdctx.Context, cmd *cli.Command) error {
 
 	org, _, err := ctx.Login.Client().CreateOrg(gitea.CreateOrgOption{
 		Name: ctx.Args().First(),
-		// FullName: , // not really meaningful for orgs (not displayed in webui, use description instead?)
+		FullName:                  ctx.String("name"),
 		Description:               ctx.String("description"),
 		Website:                   ctx.String("website"),
 		Location:                  ctx.String("location"),
