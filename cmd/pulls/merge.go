@@ -4,6 +4,7 @@
 package pulls
 
 import (
+	"fmt"
 	stdctx "context"
 
 	"code.gitea.io/sdk/gitea"
@@ -23,6 +24,11 @@ var CmdPullsMerge = cli.Command{
 	Description: "Merge a pull request",
 	ArgsUsage:   "<pull index>",
 	Flags: append([]cli.Flag{
+		&cli.BoolFlag{
+			Name:    "confirm",
+			Aliases: []string{"y"},
+			Usage:   "confirm merge without prompting",
+		},
 		&cli.StringFlag{
 			Name:    "style",
 			Aliases: []string{"s"},
@@ -55,6 +61,16 @@ var CmdPullsMerge = cli.Command{
 		idx, err := utils.ArgToIndex(ctx.Args().First())
 		if err != nil {
 			return err
+		}
+
+		if !ctx.Bool("confirm") {
+			fmt.Printf("Are you sure you want to merge PR #%d? [y/N] ", idx)
+			var response string
+			fmt.Scanln(&response)
+			if response != "y" && response != "Y" && response != "yes" {
+				fmt.Println("Merge cancelled.")
+				return nil
+			}
 		}
 
 		return task.PullMerge(ctx.Login, ctx.Owner, ctx.Repo, idx, gitea.MergePullRequestOption{
