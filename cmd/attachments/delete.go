@@ -7,12 +7,12 @@ import (
 	stdctx "context"
 	"fmt"
 
-	"code.gitea.io/sdk/gitea"
-	"github.com/urfave/cli/v3"
-
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
+
+	"code.gitea.io/sdk/gitea"
+	"github.com/urfave/cli/v3"
 )
 
 // CmdReleaseAttachmentDelete represents a sub command of Release Attachments to delete a release attachment

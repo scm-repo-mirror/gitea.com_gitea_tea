@@ -7,11 +7,11 @@ import (
 	stdctx "context"
 	"fmt"
 
-	"github.com/urfave/cli/v3"
-
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
+
+	"github.com/urfave/cli/v3"
 )
 
 // CmdVariablesDelete represents a sub command to delete action variables
