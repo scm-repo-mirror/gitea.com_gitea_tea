@@ -15,7 +15,7 @@ func TestListCommandMetadata(t *testing.T) {
 	assert.Equal(t, "list", cmd.Name)
 	assert.Contains(t, cmd.Aliases, "ls")
 	assert.Equal(t, "List webhooks", cmd.Usage)
-	assert.Equal(t, "List webhooks in repository", cmd.Description)
+	assert.Equal(t, "List webhooks in repository, organization, or globally", cmd.Description)
 	assert.NotNil(t, cmd.Action)
 }
 

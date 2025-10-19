@@ -19,7 +19,7 @@ func TestUpdateCommandMetadata(t *testing.T) {
 	assert.Contains(t, cmd.Aliases, "edit")
 	assert.Contains(t, cmd.Aliases, "u")
 	assert.Equal(t, "Update a webhook", cmd.Usage)
-	assert.Equal(t, "Update webhook configuration", cmd.Description)
+	assert.Equal(t, "Update webhook configuration in repository, organization, or globally", cmd.Description)
 	assert.Equal(t, "<webhook-id>", cmd.ArgsUsage)
 	assert.NotNil(t, cmd.Action)
 }

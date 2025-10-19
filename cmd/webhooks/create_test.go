@@ -365,7 +365,7 @@ func TestCreateCommandMetadata(t *testing.T) {
 	assert.Equal(t, "create", cmd.Name)
 	assert.Contains(t, cmd.Aliases, "c")
 	assert.Equal(t, "Create a webhook", cmd.Usage)
-	assert.Equal(t, "Create a webhook in repository", cmd.Description)
+	assert.Equal(t, "Create a webhook in repository, organization, or globally", cmd.Description)
 	assert.Equal(t, "<webhook-url>", cmd.ArgsUsage)
 	assert.NotNil(t, cmd.Action)
 }

@@ -79,6 +79,7 @@ EXAMPLES
   tea open milestones                 # open web ui for milestones
 
   tea webhooks list                   # list repository webhooks
+  tea webhooks list --org myorg       # list organization webhooks
   tea webhooks create https://example.com/hook --events push,pull_request
 
   # send gitea desktop notifications every 5 minutes (bash + libnotify)

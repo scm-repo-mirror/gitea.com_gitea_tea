@@ -21,7 +21,7 @@ var CmdWebhooksUpdate = cli.Command{
 	Name:        "update",
 	Aliases:     []string{"edit", "u"},
 	Usage:       "Update a webhook",
-	Description: "Update webhook configuration",
+	Description: "Update webhook configuration in repository, organization, or globally",
 	ArgsUsage:   "<webhook-id>",
 	Action:      runWebhooksUpdate,
 	Flags: append([]cli.Flag{
@@ -70,7 +70,14 @@ func runWebhooksUpdate(ctx stdctx.Context, cmd *cli.Command) error {
 	}
 
 	// Get current webhook to preserve existing settings
-	hook, _, err := client.GetRepoHook(c.Owner, c.Repo, int64(webhookID))
+	var hook *gitea.Hook
+	if c.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(c.Org) > 0 {
+		hook, _, err = client.GetOrgHook(c.Org, int64(webhookID))
+	} else {
+		hook, _, err = client.GetRepoHook(c.Owner, c.Repo, int64(webhookID))
+	}
 	if err != nil {
 		return err
 	}
@@ -112,11 +119,21 @@ func runWebhooksUpdate(ctx stdctx.Context, cmd *cli.Command) error {
 		active = !cmd.Bool("inactive")
 	}
 
-	_, err = client.EditRepoHook(c.Owner, c.Repo, int64(webhookID), gitea.EditHookOption{
-		Config: config,
-		Events: events,
-		Active: &active,
-	})
+	if c.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(c.Org) > 0 {
+		_, err = client.EditOrgHook(c.Org, int64(webhookID), gitea.EditHookOption{
+			Config: config,
+			Events: events,
+			Active: &active,
+		})
+	} else {
+		_, err = client.EditRepoHook(c.Owner, c.Repo, int64(webhookID), gitea.EditHookOption{
+			Config: config,
+			Events: events,
+			Active: &active,
+		})
+	}
 	if err != nil {
 		return err
 	}

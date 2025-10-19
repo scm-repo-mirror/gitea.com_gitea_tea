@@ -20,7 +20,7 @@ var CmdWebhooksCreate = cli.Command{
 	Name:        "create",
 	Aliases:     []string{"c"},
 	Usage:       "Create a webhook",
-	Description: "Create a webhook in repository",
+	Description: "Create a webhook in repository, organization, or globally",
 	ArgsUsage:   "<webhook-url>",
 	Action:      runWebhooksCreate,
 	Flags: append([]cli.Flag{
@@ -94,12 +94,25 @@ func runWebhooksCreate(ctx stdctx.Context, cmd *cli.Command) error {
 		config["authorization_header"] = authHeader
 	}
 
-	hook, _, err := client.CreateRepoHook(c.Owner, c.Repo, gitea.CreateHookOption{
-		Type:   webhookType,
-		Config: config,
-		Events: events,
-		Active: active,
-	})
+	var hook *gitea.Hook
+	var err error
+	if c.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(c.Org) > 0 {
+		hook, _, err = client.CreateOrgHook(c.Org, gitea.CreateHookOption{
+			Type:   webhookType,
+			Config: config,
+			Events: events,
+			Active: active,
+		})
+	} else {
+		hook, _, err = client.CreateRepoHook(c.Owner, c.Repo, gitea.CreateHookOption{
+			Type:   webhookType,
+			Config: config,
+			Events: events,
+			Active: active,
+		})
+	}
 	if err != nil {
 		return err
 	}

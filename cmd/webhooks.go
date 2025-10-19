@@ -5,12 +5,14 @@ package cmd
 
 import (
 	stdctx "context"
+	"fmt"
 
 	"code.gitea.io/tea/cmd/webhooks"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
 	"code.gitea.io/tea/modules/utils"
 
+	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
 
@@ -19,8 +21,8 @@ var CmdWebhooks = cli.Command{
 	Name:        "webhooks",
 	Aliases:     []string{"webhook", "hooks", "hook"},
 	Category:    catEntities,
-	Usage:       "Manage repository webhooks",
-	Description: "List, create, update, and delete repository webhooks",
+	Usage:       "Manage webhooks",
+	Description: "List, create, update, and delete repository, organization, or global webhooks",
 	ArgsUsage:   "[webhook-id]",
 	Action:      runWebhooksDefault,
 	Commands: []*cli.Command{
@@ -33,6 +35,14 @@ var CmdWebhooks = cli.Command{
 		&cli.StringFlag{
 			Name:  "repo",
 			Usage: "repository to operate on",
+		},
+		&cli.StringFlag{
+			Name:  "org",
+			Usage: "organization to operate on",
+		},
+		&cli.BoolFlag{
+			Name:  "global",
+			Usage: "operate on global webhooks",
 		},
 		&cli.StringFlag{
 			Name:  "login",
@@ -62,7 +72,14 @@ func runWebhookDetail(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	hook, _, err := client.GetRepoHook(ctx.Owner, ctx.Repo, int64(webhookID))
+	var hook *gitea.Hook
+	if ctx.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(ctx.Org) > 0 {
+		hook, _, err = client.GetOrgHook(ctx.Org, int64(webhookID))
+	} else {
+		hook, _, err = client.GetRepoHook(ctx.Owner, ctx.Repo, int64(webhookID))
+	}
 	if err != nil {
 		return err
 	}

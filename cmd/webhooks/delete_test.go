@@ -17,7 +17,7 @@ func TestDeleteCommandMetadata(t *testing.T) {
 	assert.Equal(t, "delete", cmd.Name)
 	assert.Contains(t, cmd.Aliases, "rm")
 	assert.Equal(t, "Delete a webhook", cmd.Usage)
-	assert.Equal(t, "Delete a webhook by ID", cmd.Description)
+	assert.Equal(t, "Delete a webhook by ID from repository, organization, or globally", cmd.Description)
 	assert.Equal(t, "<webhook-id>", cmd.ArgsUsage)
 	assert.NotNil(t, cmd.Action)
 }

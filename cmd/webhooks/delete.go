@@ -11,6 +11,7 @@ import (
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/utils"
 
+	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
 
@@ -19,7 +20,7 @@ var CmdWebhooksDelete = cli.Command{
 	Name:        "delete",
 	Aliases:     []string{"rm"},
 	Usage:       "Delete a webhook",
-	Description: "Delete a webhook by ID",
+	Description: "Delete a webhook by ID from repository, organization, or globally",
 	ArgsUsage:   "<webhook-id>",
 	Action:      runWebhooksDelete,
 	Flags: append([]cli.Flag{
@@ -45,7 +46,14 @@ func runWebhooksDelete(ctx stdctx.Context, cmd *cli.Command) error {
 	}
 
 	// Get webhook details first to show what we're deleting
-	hook, _, err := client.GetRepoHook(c.Owner, c.Repo, int64(webhookID))
+	var hook *gitea.Hook
+	if c.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(c.Org) > 0 {
+		hook, _, err = client.GetOrgHook(c.Org, int64(webhookID))
+	} else {
+		hook, _, err = client.GetRepoHook(c.Owner, c.Repo, int64(webhookID))
+	}
 	if err != nil {
 		return err
 	}
@@ -60,7 +68,13 @@ func runWebhooksDelete(ctx stdctx.Context, cmd *cli.Command) error {
 		}
 	}
 
-	_, err = client.DeleteRepoHook(c.Owner, c.Repo, int64(webhookID))
+	if c.IsGlobal {
+		return fmt.Errorf("global webhooks not yet supported in this version")
+	} else if len(c.Org) > 0 {
+		_, err = client.DeleteOrgHook(c.Org, int64(webhookID))
+	} else {
+		_, err = client.DeleteRepoHook(c.Owner, c.Repo, int64(webhookID))
+	}
 	if err != nil {
 		return err
 	}

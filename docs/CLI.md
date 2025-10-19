@@ -1271,11 +1271,15 @@ Unprotect branches
 
 ## webhooks, webhook, hooks, hook
 
-Manage repository webhooks
+Manage webhooks
+
+**--global**: operate on global webhooks
 
 **--login**="": gitea login instance to use
 
 **--login, -l**="": Use a different Gitea Login. Optional
+
+**--org**="": organization to operate on
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
