@@ -145,6 +145,8 @@ List, create and update issues
 
 **--state**="": Filter by state (all|open|closed)
 
+**--tui**: Use TUI to display the list interactively
+
 **--until, -u**="": Filter by activity before this date
 
 ### list, ls
@@ -190,6 +192,8 @@ List issues of the repository
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 **--state**="": Filter by state (all|open|closed)
+
+**--tui**: Use TUI to display the list interactively
 
 **--until, -u**="": Filter by activity before this date
 
@@ -291,6 +295,8 @@ Manage and checkout pull requests
 
 **--state**="": Filter by state (all|open|closed)
 
+**--tui**: Use TUI to display the list interactively
+
 ### list, ls
 
 List pull requests of the repository
@@ -312,6 +318,8 @@ List pull requests of the repository
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 **--state**="": Filter by state (all|open|closed)
+
+**--tui**: Use TUI to display the list interactively
 
 ### checkout, co
 
@@ -999,6 +1007,8 @@ Show repository details
 
 **--starred, -s**: List your starred repos instead
 
+**--tui**: Use TUI to display the list interactively
+
 **--type, -T**="": Filter by type: fork, mirror, source
 
 **--watched, -w**: List your watched repos instead
@@ -1020,6 +1030,8 @@ List repositories you have access to
 **--page, -p**="": specify page (default: 1)
 
 **--starred, -s**: List your starred repos instead
+
+**--tui**: Use TUI to display the list interactively
 
 **--type, -T**="": Filter by type: fork, mirror, source
 
