@@ -6,6 +6,7 @@ package pulls
 import (
 	stdctx "context"
 	"fmt"
+	"os"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
@@ -78,7 +79,7 @@ var CmdPullsList = cli.Command{
 	Name:        "list",
 	Aliases:     []string{"ls"},
 	Usage:       "List pull requests of the repository",
-	Description: `List pull requests of the repository`,
+	Description: `List pull requests of the repository (use --tui for interactive mode or set TEA_ENABLE_TUI=1)`,
 	ArgsUsage:   " ", // command does not accept arguments
 	Action:      RunPullsList,
 	Flags:       append([]cli.Flag{pullFieldsFlag, tuiFlag}, flags.PRListingFlags...),
@@ -107,7 +108,7 @@ func RunPullsList(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	if ctx.Bool("tui") {
+	if ctx.Bool("tui") || os.Getenv("TEA_ENABLE_TUI") == "1" {
 		items := make([]list.Item, len(prs))
 		for i, pr := range prs {
 			items[i] = pullItem{pull: pr}

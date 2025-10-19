@@ -5,13 +5,14 @@ package repos
 
 import (
 	stdctx "context"
+	"fmt"
+	"os"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
 
 	"code.gitea.io/sdk/gitea"
-	"fmt"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbletea"
 	"github.com/urfave/cli/v3"
@@ -102,7 +103,7 @@ var CmdReposList = cli.Command{
 	Name:        "list",
 	Aliases:     []string{"ls"},
 	Usage:       "List repositories you have access to",
-	Description: "List repositories you have access to",
+	Description: "List repositories you have access to (use --tui for interactive mode or set TEA_ENABLE_TUI=1)",
 	Action:      RunReposList,
 	Flags:       CmdReposListFlags,
 }
@@ -144,7 +145,7 @@ func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
 		reposFiltered = filterReposByType(rps, typeFilter)
 	}
 
-	if teaCmd.Bool("tui") {
+	if teaCmd.Bool("tui") || os.Getenv("TEA_ENABLE_TUI") == "1" {
 		items := make([]list.Item, len(reposFiltered))
 		for i, repo := range reposFiltered {
 			items[i] = repoItem{repo: repo}
