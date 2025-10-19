@@ -11,12 +11,68 @@ import (
 	"code.gitea.io/tea/modules/print"
 
 	"code.gitea.io/sdk/gitea"
+	"fmt"
+	"github.com/charmbracelet/bubbles/list"
+	"github.com/charmbracelet/bubbletea"
 	"github.com/urfave/cli/v3"
 )
 
 var repoFieldsFlag = flags.FieldsFlag(print.RepoFields, []string{
 	"owner", "name", "type", "ssh",
 })
+
+var tuiFlag = &cli.BoolFlag{
+	Name:  "tui",
+	Usage: "Use TUI to display the list interactively",
+}
+
+type repoItem struct {
+	repo *gitea.Repository
+}
+
+func (r repoItem) FilterValue() string {
+	return r.repo.FullName
+}
+
+func (r repoItem) Title() string {
+	return r.repo.FullName
+}
+
+func (r repoItem) Description() string {
+	repoType := "source"
+	if r.repo.Fork {
+		repoType = "fork"
+	} else if r.repo.Mirror {
+		repoType = "mirror"
+	}
+	return fmt.Sprintf("Type: %s | Stars: %d", repoType, r.repo.Stars)
+}
+
+type reposModel struct {
+	list list.Model
+}
+
+func (m reposModel) Init() tea.Cmd {
+	return nil
+}
+
+func (m reposModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "q", "ctrl+c":
+			return m, tea.Quit
+		}
+	}
+
+	var cmd tea.Cmd
+	m.list, cmd = m.list.Update(msg)
+	return m, cmd
+}
+
+func (m reposModel) View() string {
+	return m.list.View()
+}
 
 // CmdReposListFlags contains all flags needed for repo listing
 var CmdReposListFlags = append([]cli.Flag{
@@ -33,6 +89,7 @@ var CmdReposListFlags = append([]cli.Flag{
 		Usage:    "List your starred repos instead",
 	},
 	repoFieldsFlag,
+	tuiFlag,
 	&typeFilterFlag,
 	&flags.PaginationPageFlag,
 	&flags.PaginationLimitFlag,
@@ -83,6 +140,20 @@ func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
 	reposFiltered := rps
 	if typeFilter != gitea.RepoTypeNone {
 		reposFiltered = filterReposByType(rps, typeFilter)
+	}
+
+	if teaCmd.Bool("tui") {
+		items := make([]list.Item, len(reposFiltered))
+		for i, repo := range reposFiltered {
+			items[i] = repoItem{repo: repo}
+		}
+
+		l := list.New(items, list.NewDefaultDelegate(), 0, 0)
+		l.Title = "Repositories"
+
+		p := tea.NewProgram(reposModel{list: l})
+		_, err := p.Run()
+		return err
 	}
 
 	fields, err := repoFieldsFlag.GetValues(cmd)
