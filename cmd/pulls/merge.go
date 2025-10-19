@@ -4,8 +4,8 @@
 package pulls
 
 import (
-	"fmt"
 	stdctx "context"
+	"fmt"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
