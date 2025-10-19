@@ -9,6 +9,7 @@ import (
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
+	"code.gitea.io/tea/modules/interact"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
@@ -46,8 +47,14 @@ func runReleaseAttachmentDelete(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	if !ctx.Bool("confirm") {
-		fmt.Println("Are you sure? Please confirm with -y or --confirm.")
-		return nil
+		confirmed, err := interact.PromptConfirm("Are you sure you want to delete the attachment(s)?")
+		if err != nil {
+			return err
+		}
+		if !confirmed {
+			fmt.Println("Deletion cancelled.")
+			return nil
+		}
 	}
 
 	release, err := getReleaseByTag(ctx.Owner, ctx.Repo, tag, client)
