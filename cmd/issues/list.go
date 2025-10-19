@@ -14,12 +14,65 @@ import (
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/araddon/dateparse"
+	"github.com/charmbracelet/bubbles/list"
+	"github.com/charmbracelet/bubbletea"
 	"github.com/urfave/cli/v3"
 )
 
 var issueFieldsFlag = flags.FieldsFlag(print.IssueFields, []string{
 	"index", "title", "state", "author", "milestone", "labels", "owner", "repo",
 })
+
+var tuiFlag = &cli.BoolFlag{
+	Name:  "tui",
+	Usage: "Use TUI to display the list interactively",
+}
+
+type issueItem struct {
+	issue *gitea.Issue
+}
+
+func (i issueItem) FilterValue() string {
+	return i.issue.Title
+}
+
+func (i issueItem) Title() string {
+	return fmt.Sprintf("#%d %s", i.issue.Index, i.issue.Title)
+}
+
+func (i issueItem) Description() string {
+	state := "open"
+	if i.issue.State == gitea.StateClosed {
+		state = "closed"
+	}
+	return fmt.Sprintf("State: %s | Author: %s", state, i.issue.Poster.FullName)
+}
+
+type issuesModel struct {
+	list list.Model
+}
+
+func (m issuesModel) Init() tea.Cmd {
+	return nil
+}
+
+func (m issuesModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "q", "ctrl+c":
+			return m, tea.Quit
+		}
+	}
+
+	var cmd tea.Cmd
+	m.list, cmd = m.list.Update(msg)
+	return m, cmd
+}
+
+func (m issuesModel) View() string {
+	return m.list.View()
+}
 
 // CmdIssuesList represents a sub command of issues to list issues
 var CmdIssuesList = cli.Command{
@@ -29,7 +82,7 @@ var CmdIssuesList = cli.Command{
 	Description: `List issues of the repository`,
 	ArgsUsage:   " ", // command does not accept arguments
 	Action:      RunIssuesList,
-	Flags:       append([]cli.Flag{issueFieldsFlag}, flags.IssueListingFlags...),
+	Flags:       append([]cli.Flag{issueFieldsFlag, tuiFlag}, flags.IssueListingFlags...),
 }
 
 // RunIssuesList list issues
@@ -120,6 +173,20 @@ func RunIssuesList(_ stdctx.Context, cmd *cli.Command) error {
 		if err != nil {
 			return err
 		}
+	}
+
+	if ctx.Bool("tui") {
+		items := make([]list.Item, len(issues))
+		for i, issue := range issues {
+			items[i] = issueItem{issue: issue}
+		}
+
+		l := list.New(items, list.NewDefaultDelegate(), 0, 0)
+		l.Title = "Issues"
+
+		p := tea.NewProgram(issuesModel{list: l})
+		_, err := p.Run()
+		return err
 	}
 
 	fields, err := issueFieldsFlag.GetValues(cmd)
