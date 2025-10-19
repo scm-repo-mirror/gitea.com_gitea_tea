@@ -8,15 +8,15 @@ import (
 	"fmt"
 	"time"
 
-	"code.gitea.io/tea/cmd/flags"
-	"code.gitea.io/tea/modules/context"
-	"code.gitea.io/tea/modules/print"
-
 	"code.gitea.io/sdk/gitea"
 	"github.com/araddon/dateparse"
 	"github.com/charmbracelet/bubbles/list"
 	"github.com/charmbracelet/bubbletea"
 	"github.com/urfave/cli/v3"
+
+	"code.gitea.io/tea/cmd/flags"
+	"code.gitea.io/tea/modules/context"
+	"code.gitea.io/tea/modules/print"
 )
 
 var issueFieldsFlag = flags.FieldsFlag(print.IssueFields, []string{
