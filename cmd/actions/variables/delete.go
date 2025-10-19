@@ -9,6 +9,7 @@ import (
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
+	"code.gitea.io/tea/modules/interact"
 
 	"github.com/urfave/cli/v3"
 )
@@ -41,10 +42,11 @@ func runVariablesDelete(ctx stdctx.Context, cmd *cli.Command) error {
 	variableName := cmd.Args().First()
 
 	if !cmd.Bool("confirm") {
-		fmt.Printf("Are you sure you want to delete variable '%s'? [y/N] ", variableName)
-		var response string
-		fmt.Scanln(&response)
-		if response != "y" && response != "Y" && response != "yes" {
+		confirmed, err := interact.PromptConfirm(fmt.Sprintf("Are you sure you want to delete variable '%s'?", variableName))
+		if err != nil {
+			return err
+		}
+		if !confirmed {
 			fmt.Println("Deletion cancelled.")
 			return nil
 		}

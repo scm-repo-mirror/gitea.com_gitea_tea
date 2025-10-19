@@ -11,6 +11,7 @@ import (
 
 	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
+	"github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
 )
 
@@ -181,4 +182,52 @@ func promptCustomVal(prompt, customVal string, selection []string) ([]string, er
 		selection = append(selection, strings.Split(customAssignees, ",")...)
 	}
 	return selection, nil
+}
+
+type confirmModel struct {
+	prompt string
+	choice bool
+	done   bool
+}
+
+func (m confirmModel) Init() tea.Cmd {
+	return nil
+}
+
+func (m confirmModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
+	switch msg := msg.(type) {
+	case tea.KeyMsg:
+		switch msg.String() {
+		case "y", "Y", "yes":
+			m.choice = true
+			m.done = true
+			return m, tea.Quit
+		case "n", "N", "no", "q", "ctrl+c":
+			m.choice = false
+			m.done = true
+			return m, tea.Quit
+		}
+	}
+	return m, nil
+}
+
+func (m confirmModel) View() string {
+	if m.done {
+		return ""
+	}
+	return m.prompt + " [y/N] "
+}
+
+// PromptConfirm asks for confirmation and returns true for yes, false for no.
+func PromptConfirm(prompt string) (bool, error) {
+	p := tea.NewProgram(confirmModel{prompt: prompt})
+	m, err := p.Run()
+	if err != nil {
+		return false, err
+	}
+	model, ok := m.(confirmModel)
+	if !ok {
+		return false, fmt.Errorf("unexpected model type")
+	}
+	return model.choice, nil
 }
