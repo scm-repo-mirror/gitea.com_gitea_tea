@@ -55,6 +55,8 @@ func (m pullsModel) Init() tea.Cmd {
 
 func (m pullsModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.list.SetSize(msg.Width, msg.Height)
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
@@ -114,7 +116,7 @@ func RunPullsList(_ stdctx.Context, cmd *cli.Command) error {
 		l := list.New(items, list.NewDefaultDelegate(), 0, 0)
 		l.Title = "Pull Requests"
 
-		p := tea.NewProgram(pullsModel{list: l})
+		p := tea.NewProgram(pullsModel{list: l}, tea.WithAltScreen())
 		_, err := p.Run()
 		return err
 	}

@@ -58,6 +58,8 @@ func (m issuesModel) Init() tea.Cmd {
 
 func (m issuesModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.list.SetSize(msg.Width, msg.Height)
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
@@ -184,7 +186,7 @@ func RunIssuesList(_ stdctx.Context, cmd *cli.Command) error {
 		l := list.New(items, list.NewDefaultDelegate(), 0, 0)
 		l.Title = "Issues"
 
-		p := tea.NewProgram(issuesModel{list: l})
+		p := tea.NewProgram(issuesModel{list: l}, tea.WithAltScreen())
 		_, err := p.Run()
 		return err
 	}

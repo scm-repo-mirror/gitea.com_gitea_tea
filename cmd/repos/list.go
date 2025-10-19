@@ -58,6 +58,8 @@ func (m reposModel) Init() tea.Cmd {
 
 func (m reposModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
+	case tea.WindowSizeMsg:
+		m.list.SetSize(msg.Width, msg.Height)
 	case tea.KeyMsg:
 		switch msg.String() {
 		case "q", "ctrl+c":
@@ -151,7 +153,7 @@ func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
 		l := list.New(items, list.NewDefaultDelegate(), 0, 0)
 		l.Title = "Repositories"
 
-		p := tea.NewProgram(reposModel{list: l})
+		p := tea.NewProgram(reposModel{list: l}, tea.WithAltScreen())
 		_, err := p.Run()
 		return err
 	}
