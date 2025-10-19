@@ -375,6 +375,8 @@ Create a pull-request
 
 Change state of one or more pull requests to 'closed'
 
+**--confirm, -y**: confirm close without prompting
+
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
@@ -434,6 +436,8 @@ Request changes to a pull request
 ### merge, m
 
 Merge a pull request
+
+**--confirm, -y**: confirm merge without prompting
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
