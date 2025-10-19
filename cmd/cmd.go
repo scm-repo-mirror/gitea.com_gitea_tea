@@ -49,6 +49,7 @@ func App() *cli.Command {
 			&CmdOrgs,
 			&CmdRepos,
 			&CmdBranches,
+			&CmdActions,
 			&CmdWebhooks,
 			&CmdAddComment,
 
