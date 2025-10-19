@@ -30,9 +30,9 @@ func TestSecretsDeleteValidation(t *testing.T) {
 			wantErr: true,
 		},
 		{
-			name:    "invalid secret name",
+			name:    "invalid secret name but client does not validate",
 			args:    []string{"invalid_secret"},
-			wantErr: true,
+			wantErr: false,
 		},
 	}
 
@@ -89,5 +89,5 @@ func validateDeleteArgs(args []string) error {
 		return fmt.Errorf("only one secret name allowed")
 	}
 
-	return validateSecretName(args[0])
+	return nil
 }

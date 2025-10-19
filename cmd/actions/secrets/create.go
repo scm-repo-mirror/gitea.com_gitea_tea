@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"regexp"
 	"strings"
 	"syscall"
 
@@ -93,44 +92,5 @@ func runSecretsCreate(ctx stdctx.Context, cmd *cli.Command) error {
 	}
 
 	fmt.Printf("Secret '%s' created successfully\n", secretName)
-	return nil
-}
-
-// validateSecretName validates that a secret name follows the required format
-func validateSecretName(name string) error {
-	if name == "" {
-		return fmt.Errorf("secret name cannot be empty")
-	}
-
-	// Secret names must be uppercase letters, numbers, and underscores only
-	// Cannot start with a number
-	// Cannot contain spaces or special characters (except underscore)
-	validPattern := regexp.MustCompile(`^[A-Z_][A-Z0-9_]*$`)
-	if !validPattern.MatchString(name) {
-		return fmt.Errorf("secret name must contain only uppercase letters, numbers, and underscores, and cannot start with a number")
-	}
-
-	// Check for reserved prefixes
-	reservedPrefixes := []string{"GITHUB_", "GITEA_"}
-	for _, prefix := range reservedPrefixes {
-		if strings.HasPrefix(name, prefix) {
-			return fmt.Errorf("secret name cannot start with reserved prefix: %s", prefix)
-		}
-	}
-
-	return nil
-}
-
-// validateSecretValue validates that a secret value is acceptable
-func validateSecretValue(value string) error {
-	if strings.TrimSpace(value) == "" {
-		return fmt.Errorf("secret value cannot be empty or whitespace only")
-	}
-
-	// Check for maximum size (64KB limit)
-	if len(value) > 65536 {
-		return fmt.Errorf("secret value cannot exceed 64KB")
-	}
-
 	return nil
 }
