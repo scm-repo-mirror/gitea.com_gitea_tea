@@ -29,6 +29,10 @@ DESCRIPTION:
   upstream repo. tea assumes that local git state is published on the remote before
   doing operations with tea.    Configuration is persisted in $XDG_CONFIG_HOME/tea.
 
+TUI MODE:
+  Several list commands support an interactive TUI mode for better navigation.
+  Use --tui flag per command or set TEA_ENABLE_TUI=1 environment variable for global enable.
+
 COMMANDS:
   help, h  Shows a list of commands or help for one command
 
@@ -67,6 +71,7 @@ EXAMPLES
   tea login add                       # add a login once to get started
 
   tea pulls                           # list open pulls for the repo in $PWD
+  tea pulls --tui                     # interactive TUI for pull requests
   tea pulls --repo $HOME/foo          # list open pulls for the repo in $HOME/foo
   tea pulls --remote upstream         # list open pulls for the repo pointed at by
                                       # your local "upstream" git remote

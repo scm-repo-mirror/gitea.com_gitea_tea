@@ -6,6 +6,7 @@ package issues
 import (
 	stdctx "context"
 	"fmt"
+	"os"
 	"time"
 
 	"code.gitea.io/tea/cmd/flags"
@@ -81,7 +82,7 @@ var CmdIssuesList = cli.Command{
 	Name:        "list",
 	Aliases:     []string{"ls"},
 	Usage:       "List issues of the repository",
-	Description: `List issues of the repository`,
+	Description: `List issues of the repository (use --tui for interactive mode or set TEA_ENABLE_TUI=1)`,
 	ArgsUsage:   " ", // command does not accept arguments
 	Action:      RunIssuesList,
 	Flags:       append([]cli.Flag{issueFieldsFlag, tuiFlag}, flags.IssueListingFlags...),
@@ -177,7 +178,7 @@ func RunIssuesList(_ stdctx.Context, cmd *cli.Command) error {
 		}
 	}
 
-	if ctx.Bool("tui") {
+	if ctx.Bool("tui") || os.Getenv("TEA_ENABLE_TUI") == "1" {
 		items := make([]list.Item, len(issues))
 		for i, issue := range issues {
 			items[i] = issueItem{issue: issue}
