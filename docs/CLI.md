@@ -449,6 +449,134 @@ Merge a pull request
 
 **--title, -t**="": Merge commit title
 
+### cicd, ci
+
+CI/CD operations for pull requests
+
+#### status
+
+Show CI/CD status for pull request
+
+**--failing-only**: Show only failing checks
+
+**--timeout**="": Timeout for watching in seconds (default: 300)
+
+**--verbose**: Show detailed status information
+
+**--watch**: Watch status changes in real-time
+
+#### wait
+
+Wait for CI/CD checks to complete
+
+**--fail-fast**: Exit immediately on first failure
+
+**--interval**="": Check interval in seconds (default: 30)
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--verbose**: Show detailed progress information
+
+#### checks
+
+List all CI/CD checks for pull request
+
+**--format**="": Output format: table, json, yaml (default: table)
+
+**--show-urls**: Show target URLs for checks
+
+**--state**="": Filter by check state: pending, success, error, failure, warning (default: all)
+
+#### trigger, build
+
+Trigger CI/CD build for pull request
+
+**--context**="": Specific CI context to trigger (optional)
+
+**--force**: Force trigger even if checks are already running
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--wait**: Wait for the triggered build to complete
+
+#### retry
+
+Retry failed CI/CD checks for pull request
+
+**--context**="": Specific failed check context to retry (optional)
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--wait**: Wait for the retried checks to complete
+
+#### pipeline, pipe
+
+Manage CI/CD pipeline for pull request
+
+**--filter**="": Filter pipeline stages: build, test, deploy, all (default: all)
+
+**--logs**: Show pipeline logs (if available)
+
+**--summary**: Show pipeline summary
+
+**--timeline**: Show pipeline execution timeline
+
+### status
+
+Show CI/CD status for pull request
+
+**--failing-only**: Show only failing checks
+
+**--timeout**="": Timeout for watching in seconds (default: 300)
+
+**--verbose**: Show detailed status information
+
+**--watch**: Watch status changes in real-time
+
+### wait
+
+Wait for CI/CD checks to complete
+
+**--fail-fast**: Exit immediately on first failure
+
+**--interval**="": Check interval in seconds (default: 30)
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--verbose**: Show detailed progress information
+
+### checks
+
+List all CI/CD checks for pull request
+
+**--format**="": Output format: table, json, yaml (default: table)
+
+**--show-urls**: Show target URLs for checks
+
+**--state**="": Filter by check state: pending, success, error, failure, warning (default: all)
+
+### trigger, build
+
+Trigger CI/CD build for pull request
+
+**--context**="": Specific CI context to trigger (optional)
+
+**--force**: Force trigger even if checks are already running
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--wait**: Wait for the triggered build to complete
+
+### retry
+
+Retry failed CI/CD checks for pull request
+
+**--context**="": Specific failed check context to retry (optional)
+
+**--timeout**="": Timeout for waiting in seconds (default: 1800)
+
+**--wait**: Wait for the retried checks to complete
+
 ## labels, label
 
 Manage issue labels
@@ -1373,6 +1501,35 @@ Delete an action variable
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
+### runs, run
+
+Manage action workflow runs
+
+#### list, ls
+
+List action workflow runs
+
+**--branch**="": filter by branch name
+
+**--limit, -l**="": specify limit of items per page (default: 10)
+
+**--output, -o**="": output format [table, csv, simple, tsv, yaml, json] (default: table)
+
+**--status**="": filter by status: success, failure, cancelled, pending
+
+#### logs
+
+Show logs for an action run
+
+**--follow, -f**: follow log output
+
+**--job**="": show logs for specific job
+
+#### show
+
+Show details of an action run
+
+**--output, -o**="": output format [table, csv, simple, tsv, yaml, json] (default: table)
 ## webhooks, webhook, hooks, hook
 
 Manage webhooks

@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 
 	"code.gitea.io/tea/cmd/actions"
+	"code.gitea.io/tea/cmd/actions/runs"
 
 	"github.com/urfave/cli/v3"
 )
@@ -17,11 +18,12 @@ var CmdActions = cli.Command{
 	Aliases:     []string{"action"},
 	Category:    catEntities,
 	Usage:       "Manage repository actions",
-	Description: "Manage repository actions including secrets, variables, and workflows",
+	Description: "Manage repository actions including secrets, variables, workflows, runs and logs",
 	Action:      runActionsDefault,
 	Commands: []*cli.Command{
 		&actions.CmdActionsSecrets,
 		&actions.CmdActionsVariables,
+		&runs.CmdActionsRuns,
 	},
 	Flags: []cli.Flag{
 		&cli.StringFlag{

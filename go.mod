@@ -6,7 +6,12 @@ toolchain go1.24.4
 
 require (
 	code.gitea.io/gitea-vet v0.2.3
-	code.gitea.io/sdk/gitea v0.22.0
+	code.gitea.io/sdk/gitea v0.22.1-0.20251016220613-060554f46291
+)
+
+replace code.gitea.io/sdk/gitea => ../go-sdk/gitea
+
+require (
 	gitea.com/noerw/unidiff-comments v0.0.0-20220822113322-50f4daa0e35c
 	github.com/adrg/xdg v0.5.3
 	github.com/araddon/dateparse v0.0.0-20210429162001-6b43995a97de
