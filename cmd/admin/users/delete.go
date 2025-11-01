@@ -32,14 +32,14 @@ var CmdUserDelete = cli.Command{
 
 // RunUserDelete deletes a user
 func RunUserDelete(_ stdctx.Context, cmd *cli.Command) error {
-	if cmd.Args().Len() == 0 {
+	ctx := context.InitCommand(cmd)
+
+	if ctx.Args().Len() == 0 {
 		return fmt.Errorf("username is required")
 	}
 
-	ctx := context.InitCommand(cmd)
 	client := ctx.Login.Client()
-
-	username := cmd.Args().First()
+	username := ctx.Args().First()
 
 	// Get user details first to show what we're deleting
 	user, _, err := client.GetUserInfo(username)
@@ -47,7 +47,7 @@ func RunUserDelete(_ stdctx.Context, cmd *cli.Command) error {
 		return fmt.Errorf("failed to get user info: %w", err)
 	}
 
-	if !cmd.Bool("confirm") {
+	if !ctx.Bool("confirm") {
 		userInfo := fmt.Sprintf("%s (ID: %d)", user.UserName, user.ID)
 		if user.Email != "" {
 			userInfo += fmt.Sprintf(" - %s", user.Email)

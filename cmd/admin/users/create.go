@@ -26,6 +26,7 @@ var CmdUserCreate = cli.Command{
 	Aliases:     []string{"add", "new"},
 	Usage:       "Create a new user",
 	Description: "Create a new user account",
+	ArgsUsage:   " ", // command does not accept arguments
 	Action:      RunUserCreate,
 	Flags: append([]cli.Flag{
 		&cli.StringFlag{
@@ -84,26 +85,26 @@ var CmdUserCreate = cli.Command{
 func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	ctx := context.InitCommand(cmd)
 
-	username := cmd.String("username")
-	password := cmd.String("password")
-	email := cmd.String("email")
-	fullName := cmd.String("full-name")
-	isAdmin := cmd.Bool("admin")
-	restricted := cmd.Bool("restricted")
-	prohibitLogin := cmd.Bool("prohibit-login")
-	noMustChangePassword := cmd.Bool("no-must-change-password")
-	visibility := cmd.String("visibility")
+	username := ctx.String("username")
+	password := ctx.String("password")
+	email := ctx.String("email")
+	fullName := ctx.String("full-name")
+	isAdmin := ctx.Bool("admin")
+	restricted := ctx.Bool("restricted")
+	prohibitLogin := ctx.Bool("prohibit-login")
+	noMustChangePassword := ctx.Bool("no-must-change-password")
+	visibility := ctx.String("visibility")
 
 	// Get password from various sources in priority order
 	if password == "" {
-		if cmd.String("password-file") != "" {
+		if ctx.String("password-file") != "" {
 			// Read from file
-			content, err := os.ReadFile(cmd.String("password-file"))
+			content, err := os.ReadFile(ctx.String("password-file"))
 			if err != nil {
 				return fmt.Errorf("failed to read password file: %w", err)
 			}
 			password = strings.TrimSpace(string(content))
-		} else if cmd.Bool("password-stdin") {
+		} else if ctx.Bool("password-stdin") {
 			// Read from stdin
 			content, err := io.ReadAll(os.Stdin)
 			if err != nil {

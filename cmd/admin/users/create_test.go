@@ -22,6 +22,7 @@ func TestCreateCommandMetadata(t *testing.T) {
 	assert.Contains(t, cmd.Aliases, "new")
 	assert.Equal(t, "Create a new user", cmd.Usage)
 	assert.Equal(t, "Create a new user account", cmd.Description)
+	assert.Equal(t, " ", cmd.ArgsUsage) // command does not accept arguments
 	assert.NotNil(t, cmd.Action)
 }
 

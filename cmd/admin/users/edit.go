@@ -136,13 +136,14 @@ var CmdUserEdit = cli.Command{
 
 // RunUserEdit edits an existing user
 func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
-	if cmd.Args().Len() == 0 {
+	ctx := context.InitCommand(cmd)
+
+	if ctx.Args().Len() == 0 {
 		return fmt.Errorf("username is required")
 	}
 
-	ctx := context.InitCommand(cmd)
 	client := ctx.Login.Client()
-	username := cmd.Args().First()
+	username := ctx.Args().First()
 
 	// Get current user to preserve existing settings
 	_, _, err := client.GetUserInfo(username)
@@ -156,67 +157,67 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	// Update email if set
-	if cmd.IsSet("email") {
-		email := cmd.String("email")
+	if ctx.IsSet("email") {
+		email := ctx.String("email")
 		editOpts.Email = &email
 	}
 
 	// Update full name if set
-	if cmd.IsSet("full-name") {
-		fullName := cmd.String("full-name")
+	if ctx.IsSet("full-name") {
+		fullName := ctx.String("full-name")
 		editOpts.FullName = &fullName
 	}
 
 	// Update description if set
-	if cmd.IsSet("description") {
-		description := cmd.String("description")
+	if ctx.IsSet("description") {
+		description := ctx.String("description")
 		editOpts.Description = &description
 	}
 
 	// Update website if set
-	if cmd.IsSet("website") {
-		website := cmd.String("website")
+	if ctx.IsSet("website") {
+		website := ctx.String("website")
 		editOpts.Website = &website
 	}
 
 	// Update location if set
-	if cmd.IsSet("location") {
-		location := cmd.String("location")
+	if ctx.IsSet("location") {
+		location := ctx.String("location")
 		editOpts.Location = &location
 	}
 
 	// Handle admin status
-	if cmd.IsSet("admin") {
-		admin := cmd.Bool("admin")
+	if ctx.IsSet("admin") {
+		admin := ctx.Bool("admin")
 		editOpts.Admin = &admin
-	} else if cmd.IsSet("no-admin") {
+	} else if ctx.IsSet("no-admin") {
 		admin := false
 		editOpts.Admin = &admin
 	}
 
 	// Handle restricted status
-	if cmd.IsSet("restricted") {
-		restricted := cmd.Bool("restricted")
+	if ctx.IsSet("restricted") {
+		restricted := ctx.Bool("restricted")
 		editOpts.Restricted = &restricted
-	} else if cmd.IsSet("no-restricted") {
+	} else if ctx.IsSet("no-restricted") {
 		restricted := false
 		editOpts.Restricted = &restricted
 	}
 
 	// Handle prohibit login status
-	if cmd.IsSet("prohibit-login") {
-		prohibitLogin := cmd.Bool("prohibit-login")
+	if ctx.IsSet("prohibit-login") {
+		prohibitLogin := ctx.Bool("prohibit-login")
 		editOpts.ProhibitLogin = &prohibitLogin
-	} else if cmd.IsSet("allow-login") {
+	} else if ctx.IsSet("allow-login") {
 		prohibitLogin := false
 		editOpts.ProhibitLogin = &prohibitLogin
 	}
 
 	// Handle active status
-	if cmd.IsSet("active") {
-		active := cmd.Bool("active")
+	if ctx.IsSet("active") {
+		active := ctx.Bool("active")
 		editOpts.Active = &active
-	} else if cmd.IsSet("inactive") {
+	} else if ctx.IsSet("inactive") {
 		active := false
 		editOpts.Active = &active
 	}
@@ -224,8 +225,8 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 	// Handle must change password - will be set when password is changed unless flag is set
 
 	// Handle visibility
-	if cmd.IsSet("visibility") {
-		visibility := cmd.String("visibility")
+	if ctx.IsSet("visibility") {
+		visibility := ctx.String("visibility")
 		switch visibility {
 		case "public":
 			vis := gitea.VisibleTypePublic
@@ -242,53 +243,53 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	// Handle max repo creation
-	if cmd.IsSet("max-repo-creation") {
-		maxRepoCreation := cmd.Int("max-repo-creation")
+	if ctx.IsSet("max-repo-creation") {
+		maxRepoCreation := ctx.Int("max-repo-creation")
 		editOpts.MaxRepoCreation = &maxRepoCreation
 	}
 
 	// Handle allow git hook
-	if cmd.IsSet("allow-git-hook") {
-		allowGitHook := cmd.Bool("allow-git-hook")
+	if ctx.IsSet("allow-git-hook") {
+		allowGitHook := ctx.Bool("allow-git-hook")
 		editOpts.AllowGitHook = &allowGitHook
-	} else if cmd.IsSet("no-allow-git-hook") {
+	} else if ctx.IsSet("no-allow-git-hook") {
 		allowGitHook := false
 		editOpts.AllowGitHook = &allowGitHook
 	}
 
 	// Handle allow import local
-	if cmd.IsSet("allow-import-local") {
-		allowImportLocal := cmd.Bool("allow-import-local")
+	if ctx.IsSet("allow-import-local") {
+		allowImportLocal := ctx.Bool("allow-import-local")
 		editOpts.AllowImportLocal = &allowImportLocal
-	} else if cmd.IsSet("no-allow-import-local") {
+	} else if ctx.IsSet("no-allow-import-local") {
 		allowImportLocal := false
 		editOpts.AllowImportLocal = &allowImportLocal
 	}
 
 	// Handle allow create organization
-	if cmd.IsSet("allow-create-organization") {
-		allowCreateOrg := cmd.Bool("allow-create-organization")
+	if ctx.IsSet("allow-create-organization") {
+		allowCreateOrg := ctx.Bool("allow-create-organization")
 		editOpts.AllowCreateOrganization = &allowCreateOrg
-	} else if cmd.IsSet("no-allow-create-organization") {
+	} else if ctx.IsSet("no-allow-create-organization") {
 		allowCreateOrg := false
 		editOpts.AllowCreateOrganization = &allowCreateOrg
 	}
 
 	// Handle password if any password flag is set or if password flag was provided (even without value)
-	shouldChangePassword := cmd.IsSet("password") || cmd.IsSet("password-file") || cmd.Bool("password-stdin")
+	shouldChangePassword := ctx.IsSet("password") || ctx.IsSet("password-file") || ctx.Bool("password-stdin")
 	if shouldChangePassword {
-		password := cmd.String("password")
+		password := ctx.String("password")
 
 		// Get password from various sources in priority order
 		if password == "" {
-			if cmd.IsSet("password-file") && cmd.String("password-file") != "" {
+			if ctx.IsSet("password-file") && ctx.String("password-file") != "" {
 				// Read from file
-				content, err := os.ReadFile(cmd.String("password-file"))
+				content, err := os.ReadFile(ctx.String("password-file"))
 				if err != nil {
 					return fmt.Errorf("failed to read password file: %w", err)
 				}
 				password = strings.TrimSpace(string(content))
-			} else if cmd.Bool("password-stdin") {
+			} else if ctx.Bool("password-stdin") {
 				// Read from stdin
 				content, err := io.ReadAll(os.Stdin)
 				if err != nil {
@@ -332,7 +333,7 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 
 		// When password is changed, require user to change password on next login by default
 		// Only set to false if --no-must-change-password flag is explicitly set
-		if !cmd.IsSet("no-must-change-password") {
+		if !ctx.IsSet("no-must-change-password") {
 			mustChangePassword := true
 			editOpts.MustChangePassword = &mustChangePassword
 		} else {
