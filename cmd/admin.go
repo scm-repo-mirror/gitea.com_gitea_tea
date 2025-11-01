@@ -40,6 +40,7 @@ var cmdAdminUsers = cli.Command{
 	Commands: []*cli.Command{
 		&users.CmdUserList,
 		&users.CmdUserCreate,
+		&users.CmdUserDelete,
 	},
 	Flags: users.CmdUserList.Flags,
 }
