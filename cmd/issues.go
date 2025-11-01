@@ -78,7 +78,7 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 		switch ctx.String("output") {
 		case "json":
 
-			return runIssueDetailAsJson(ctx, issue, reactions, ctx.Output)
+			return runIssueDetailAsJSON(ctx, issue, reactions)
 		}
 	}
 
@@ -94,7 +94,7 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	return nil
 }
 
-func runIssueDetailAsJson(ctx *context.TeaContext, issue *gitea.Issue, reactions []*gitea.Reaction, output string) error {
+func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue, reactions []*gitea.Reaction) error {
 	c := ctx.Login.Client()
 	opts := gitea.ListIssueCommentOptions{ListOptions: flags.GetListOptions()}
 	comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
@@ -120,7 +120,7 @@ func runIssueDetailAsJson(ctx *context.TeaContext, issue *gitea.Issue, reactions
 	}
 
 	type CommentData struct {
-		Id      int64  `json:"id"`
+		ID      int64  `json:"id"`
 		Author  string `json:"author"`
 		Created string `json:"created"`
 		Body    string `json:"body"`
@@ -147,7 +147,7 @@ func runIssueDetailAsJson(ctx *context.TeaContext, issue *gitea.Issue, reactions
 
 		for _, comment := range comments {
 			commentSlice = append(commentSlice, CommentData{
-				Id:      comment.ID,
+				ID:      comment.ID,
 				Author:  comment.Poster.UserName,
 				Body:    comment.Body, // Selected Field
 				Created: comment.Created.String(),
