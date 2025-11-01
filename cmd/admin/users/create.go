@@ -69,8 +69,8 @@ var CmdUserCreate = cli.Command{
 			Usage: "Prohibit the user from logging in",
 		},
 		&cli.BoolFlag{
-			Name:  "must-change-password",
-			Usage: "Require the user to change password on first login",
+			Name:  "no-must-change-password",
+			Usage: "Don't require the user to change password on first login (default: password change required)",
 		},
 		&cli.StringFlag{
 			Name:  "visibility",
@@ -91,7 +91,7 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	isAdmin := cmd.Bool("admin")
 	restricted := cmd.Bool("restricted")
 	prohibitLogin := cmd.Bool("prohibit-login")
-	mustChangePassword := cmd.Bool("must-change-password")
+	noMustChangePassword := cmd.Bool("no-must-change-password")
 	visibility := cmd.String("visibility")
 
 	// Get password from various sources in priority order
@@ -156,9 +156,10 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	// Set must change password flag (pointer to bool required)
-	if mustChangePassword {
-		createOpts.MustChangePassword = &mustChangePassword
-	}
+	// By default, require user to change password on first login
+	// Only set to false if --no-must-change-password flag is explicitly set
+	mustChangePassword := !noMustChangePassword
+	createOpts.MustChangePassword = &mustChangePassword
 
 	// Set visibility
 	switch visibility {

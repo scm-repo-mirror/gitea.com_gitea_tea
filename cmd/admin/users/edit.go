@@ -96,8 +96,8 @@ var CmdUserEdit = cli.Command{
 			Usage: "Deactivate the user",
 		},
 		&cli.BoolFlag{
-			Name:  "must-change-password",
-			Usage: "Require the user to change password on next login",
+			Name:  "no-must-change-password",
+			Usage: "Don't require the user to change password on next login (default: password change required)",
 		},
 		&cli.StringFlag{
 			Name:  "visibility",
@@ -221,11 +221,7 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 		editOpts.Active = &active
 	}
 
-	// Handle must change password
-	if cmd.IsSet("must-change-password") {
-		mustChangePassword := cmd.Bool("must-change-password")
-		editOpts.MustChangePassword = &mustChangePassword
-	}
+	// Handle must change password - will be set when password is changed unless flag is set
 
 	// Handle visibility
 	if cmd.IsSet("visibility") {
@@ -333,6 +329,16 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 		}
 
 		editOpts.Password = password
+
+		// When password is changed, require user to change password on next login by default
+		// Only set to false if --no-must-change-password flag is explicitly set
+		if !cmd.IsSet("no-must-change-password") {
+			mustChangePassword := true
+			editOpts.MustChangePassword = &mustChangePassword
+		} else {
+			mustChangePassword := false
+			editOpts.MustChangePassword = &mustChangePassword
+		}
 	}
 
 	// Only proceed with update if at least one field is being modified
@@ -345,7 +351,6 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 		editOpts.Restricted != nil ||
 		editOpts.ProhibitLogin != nil ||
 		editOpts.Active != nil ||
-		editOpts.MustChangePassword != nil ||
 		editOpts.Visibility != nil ||
 		editOpts.MaxRepoCreation != nil ||
 		editOpts.AllowGitHook != nil ||

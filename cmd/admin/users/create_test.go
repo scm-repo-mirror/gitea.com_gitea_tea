@@ -37,7 +37,7 @@ func TestCreateCommandFlags(t *testing.T) {
 		"admin",
 		"restricted",
 		"prohibit-login",
-		"must-change-password",
+		"no-must-change-password",
 		"visibility",
 	}
 

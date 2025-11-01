@@ -48,7 +48,7 @@ func TestEditCommandFlags(t *testing.T) {
 		"allow-login",
 		"active",
 		"inactive",
-		"must-change-password",
+		"no-must-change-password",
 		"visibility",
 		"max-repo-creation",
 		"allow-git-hook",
