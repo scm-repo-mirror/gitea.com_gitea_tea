@@ -6,6 +6,7 @@ package users
 import (
 	stdctx "context"
 	"fmt"
+	"syscall"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
@@ -13,6 +14,7 @@ import (
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
+	"golang.org/x/term"
 )
 
 // CmdUserCreate represents a sub command of users to create a user
@@ -30,10 +32,9 @@ var CmdUserCreate = cli.Command{
 			Required: true,
 		},
 		&cli.StringFlag{
-			Name:     "password",
-			Aliases:  []string{"p"},
-			Usage:    "Password for the new user",
-			Required: true,
+			Name:    "password",
+			Aliases: []string{"p"},
+			Usage:   "Password for the new user (will prompt if not provided)",
 		},
 		&cli.StringFlag{
 			Name:    "email",
@@ -81,6 +82,34 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	prohibitLogin := cmd.Bool("prohibit-login")
 	mustChangePassword := cmd.Bool("must-change-password")
 	visibility := cmd.String("visibility")
+
+	// Prompt for password if not provided
+	if password == "" {
+		fmt.Printf("Enter password for '%s': ", username)
+		bytePassword, err := term.ReadPassword(int(syscall.Stdin))
+		if err != nil {
+			return fmt.Errorf("failed to read password: %w", err)
+		}
+		fmt.Println() // Add newline after hidden input
+		password = string(bytePassword)
+
+		if password == "" {
+			return fmt.Errorf("password cannot be empty")
+		}
+
+		// Confirm password
+		fmt.Printf("Confirm password for '%s': ", username)
+		bytePasswordConfirm, err := term.ReadPassword(int(syscall.Stdin))
+		if err != nil {
+			return fmt.Errorf("failed to read password confirmation: %w", err)
+		}
+		fmt.Println() // Add newline after hidden input
+		passwordConfirm := string(bytePasswordConfirm)
+
+		if password != passwordConfirm {
+			return fmt.Errorf("passwords do not match")
+		}
+	}
 
 	client := ctx.Login.Client()
 

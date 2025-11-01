@@ -60,7 +60,7 @@ func TestCreateCommandFlags(t *testing.T) {
 	assert.NotNil(t, usernameFlag, "Username flag not found")
 	assert.True(t, usernameFlag.Required, "Username flag should be required")
 
-	// Test that password flag is required
+	// Test that password flag exists but is optional (will prompt if not provided)
 	var passwordFlag *cli.StringFlag
 	for _, flag := range cmd.Flags {
 		if f, ok := flag.(*cli.StringFlag); ok && f.Name == "password" {
@@ -69,7 +69,7 @@ func TestCreateCommandFlags(t *testing.T) {
 		}
 	}
 	assert.NotNil(t, passwordFlag, "Password flag not found")
-	assert.True(t, passwordFlag.Required, "Password flag should be required")
+	assert.False(t, passwordFlag.Required, "Password flag should be optional (will prompt if not provided)")
 }
 
 func TestDefaultFlagValues(t *testing.T) {
