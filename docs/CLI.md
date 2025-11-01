@@ -133,6 +133,8 @@ List, create and update issues
 			
 		
 
+**--out**="": Whether and where to redirect the output, works with --output json with given issueID
+
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
 **--owner, --org**="": 
