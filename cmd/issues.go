@@ -7,8 +7,6 @@ import (
 	stdctx "context"
 	"encoding/json"
 	"fmt"
-	"io"
-	"os"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
@@ -41,10 +39,6 @@ var CmdIssues = cli.Command{
 		&cli.BoolFlag{
 			Name:  "comments",
 			Usage: "Whether to display comments (will prompt if not provided & run interactively)",
-		},
-		&cli.StringFlag{
-			Name:  "out",
-			Usage: "Whether and where to redirect the output, works with --output json with given issueID",
 		},
 	}, issues.CmdIssuesList.Flags...),
 }
@@ -166,27 +160,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue, reactions
 		return err
 	}
 
-	var w io.Writer = os.Stdout
-	var closeErr error
-	if ctx.IsSet("out") {
-		f, err := os.OpenFile(ctx.String("out"), os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0644)
-		if err != nil {
-			_, err = fmt.Fprintf(os.Stderr, "Error opening file: %v\n", err)
-			return err
-		}
-		defer func() {
-			if err := f.Close(); err != nil {
-				// Assign close error to the external variable
-				closeErr = err
-			}
-		}()
-		w = f
-	}
-	_, err = fmt.Fprintf(w, "%s\n", jsonData)
-
-	if closeErr != nil {
-		return closeErr
-	}
+	_, err = fmt.Fprintf(ctx.Writer, "%s\n", jsonData)
 
 	return err
 }
