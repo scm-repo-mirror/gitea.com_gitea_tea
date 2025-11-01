@@ -6,6 +6,9 @@ package users
 import (
 	stdctx "context"
 	"fmt"
+	"io"
+	"os"
+	"strings"
 	"syscall"
 
 	"code.gitea.io/tea/cmd/flags"
@@ -35,6 +38,14 @@ var CmdUserCreate = cli.Command{
 			Name:    "password",
 			Aliases: []string{"p"},
 			Usage:   "Password for the new user (will prompt if not provided)",
+		},
+		&cli.StringFlag{
+			Name:  "password-file",
+			Usage: "Read password from file",
+		},
+		&cli.BoolFlag{
+			Name:  "password-stdin",
+			Usage: "Read password from stdin",
 		},
 		&cli.StringFlag{
 			Name:    "email",
@@ -83,32 +94,53 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	mustChangePassword := cmd.Bool("must-change-password")
 	visibility := cmd.String("visibility")
 
-	// Prompt for password if not provided
+	// Get password from various sources in priority order
 	if password == "" {
-		fmt.Printf("Enter password for '%s': ", username)
-		bytePassword, err := term.ReadPassword(int(syscall.Stdin))
-		if err != nil {
-			return fmt.Errorf("failed to read password: %w", err)
-		}
-		fmt.Println() // Add newline after hidden input
-		password = string(bytePassword)
+		if cmd.String("password-file") != "" {
+			// Read from file
+			content, err := os.ReadFile(cmd.String("password-file"))
+			if err != nil {
+				return fmt.Errorf("failed to read password file: %w", err)
+			}
+			password = strings.TrimSpace(string(content))
+		} else if cmd.Bool("password-stdin") {
+			// Read from stdin
+			content, err := io.ReadAll(os.Stdin)
+			if err != nil {
+				return fmt.Errorf("failed to read password from stdin: %w", err)
+			}
+			password = strings.TrimSpace(string(content))
+		} else {
+			// Interactive prompt (hidden input)
+			fmt.Printf("Enter password for '%s': ", username)
+			bytePassword, err := term.ReadPassword(int(syscall.Stdin))
+			if err != nil {
+				return fmt.Errorf("failed to read password: %w", err)
+			}
+			fmt.Println() // Add newline after hidden input
+			password = string(bytePassword)
 
-		if password == "" {
-			return fmt.Errorf("password cannot be empty")
-		}
+			if password == "" {
+				return fmt.Errorf("password cannot be empty")
+			}
 
-		// Confirm password
-		fmt.Printf("Confirm password for '%s': ", username)
-		bytePasswordConfirm, err := term.ReadPassword(int(syscall.Stdin))
-		if err != nil {
-			return fmt.Errorf("failed to read password confirmation: %w", err)
-		}
-		fmt.Println() // Add newline after hidden input
-		passwordConfirm := string(bytePasswordConfirm)
+			// Confirm password (only for interactive mode)
+			fmt.Printf("Confirm password for '%s': ", username)
+			bytePasswordConfirm, err := term.ReadPassword(int(syscall.Stdin))
+			if err != nil {
+				return fmt.Errorf("failed to read password confirmation: %w", err)
+			}
+			fmt.Println() // Add newline after hidden input
+			passwordConfirm := string(bytePasswordConfirm)
 
-		if password != passwordConfirm {
-			return fmt.Errorf("passwords do not match")
+			if password != passwordConfirm {
+				return fmt.Errorf("passwords do not match")
+			}
 		}
+	}
+
+	if password == "" {
+		return fmt.Errorf("password cannot be empty")
 	}
 
 	client := ctx.Login.Client()
