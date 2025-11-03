@@ -72,7 +72,7 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 		switch ctx.String("output") {
 		case "json":
 
-			return runIssueDetailAsJSON(ctx, issue, reactions)
+			return runIssueDetailAsJSON(ctx, issue)
 		}
 	}
 
@@ -88,14 +88,9 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	return nil
 }
 
-func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue, reactions []*gitea.Reaction) error {
+func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 	c := ctx.Login.Client()
 	opts := gitea.ListIssueCommentOptions{ListOptions: flags.GetListOptions()}
-	comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
-
-	if err != nil {
-		return err
-	}
 
 	//Defining structures for print order
 	type OutputData struct {
@@ -135,9 +130,15 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue, reactions
 		Labels:  labelSlice,
 	}
 
-	commentSlice := make([]CommentData, 0, len(comments))
+	commentSlice := make([]CommentData, 0, 0)
 
-	if ctx.IsSet("comments") {
+	if ctx.IsSet("comments") && ctx.Bool("comments") {
+		comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
+		commentSlice = make([]CommentData, 0, len(comments))
+
+		if err != nil {
+			return err
+		}
 
 		for _, comment := range comments {
 			commentSlice = append(commentSlice, CommentData{
@@ -156,7 +157,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue, reactions
 
 	jsonData, err := json.MarshalIndent(data, "", "\t")
 	if err != nil {
-		fmt.Printf("could not marshal json: %s\n", err)
+		_, _ = fmt.Fprintf(ctx.ErrWriter, "could not marshal json: %v", err)
 		return err
 	}
 
