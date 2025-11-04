@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
@@ -124,7 +125,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Index:   issue.Index,
 		Title:   issue.Title,
 		State:   string(issue.State),
-		Created: issue.Created.String(),
+		Created: issue.Created.Format(time.RFC3339),
 		User:    issue.Poster.UserName,
 		Body:    issue.Body,
 		Labels:  labelSlice,
@@ -145,7 +146,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 				ID:      comment.ID,
 				Author:  comment.Poster.UserName,
 				Body:    comment.Body, // Selected Field
-				Created: comment.Created.String(),
+				Created: comment.Created.Format(time.RFC3339),
 			})
 		}
 

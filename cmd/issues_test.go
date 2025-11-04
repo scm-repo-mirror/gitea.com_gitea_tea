@@ -212,8 +212,8 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 			if state, ok := issueMap["state"].(string); !ok || state != string(testCase.issue.State) {
 				t.Errorf("issue state = %q, want %q", state, string(testCase.issue.State))
 			}
-			if created, ok := issueMap["created"].(string); !ok || created != testCase.issue.Created.String() {
-				t.Errorf("issue created = %q, want %q", created, testCase.issue.Created.String())
+			if created, ok := issueMap["created"].(string); !ok || created != testCase.issue.Created.Format(time.RFC3339) {
+				t.Errorf("issue created = %q, want %q", created, testCase.issue.Created.Format(time.RFC3339))
 			}
 			if user, ok := issueMap["user"].(string); !ok || user != testCase.issue.Poster.UserName {
 				t.Errorf("issue user = %q, want %q", user, testCase.issue.Poster.UserName)
@@ -263,8 +263,8 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 				if author, ok := commentMap["author"].(string); !ok || author != testCase.comments[i].Poster.UserName {
 					t.Errorf("comment[%d] author = %q, want %q", i, author, testCase.comments[i].Poster.UserName)
 				}
-				if created, ok := commentMap["created"].(string); !ok || created != testCase.comments[i].Created.String() {
-					t.Errorf("comment[%d] created = %q, want %q", i, created, testCase.comments[i].Created.String())
+				if created, ok := commentMap["created"].(string); !ok || created != testCase.comments[i].Created.Format(time.RFC3339) {
+					t.Errorf("comment[%d] created = %q, want %q", i, created, testCase.comments[i].Created.Format(time.RFC3339))
 				}
 				if body, ok := commentMap["body"].(string); !ok || body != testCase.comments[i].Body {
 					t.Errorf("comment[%d] body = %q, want %q", i, body, testCase.comments[i].Body)
