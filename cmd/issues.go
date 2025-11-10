@@ -72,7 +72,6 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	if ctx.IsSet("output") {
 		switch ctx.String("output") {
 		case "json":
-
 			return runIssueDetailAsJSON(ctx, issue)
 		}
 	}
@@ -99,14 +98,23 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Comments interface{} `json:"comments"`
 	}
 
+	type LabelData struct {
+		Name        string `json:"name"`
+		Color       string `json:"color"`
+		Description string `json:"description"`
+	}
+
 	type IssueData struct {
-		Index   int64    `json:"index"`
-		Title   string   `json:"title"`
-		State   string   `json:"state"`
-		Created string   `json:"created"`
-		Labels  []string `json:"labels"`
-		User    string   `json:"user"`
-		Body    string   `json:"body"`
+		Index     int64       `json:"index"`
+		Title     string      `json:"title"`
+		State     string      `json:"state"`
+		Created   string      `json:"created"`
+		Labels    []LabelData `json:"labels"`
+		User      string      `json:"user"`
+		Body      string      `json:"body"`
+		Assignees []string    `json:"assignees"`
+		Url       string      `json:"url"`
+		ClosedAt  string      `json:"closedAt"`
 	}
 
 	type CommentData struct {
@@ -116,19 +124,33 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Body    string `json:"body"`
 	}
 
-	labelSlice := make([]string, 0, len(issue.Labels))
+	labelSlice := make([]LabelData, 0, len(issue.Labels))
 	for _, label := range issue.Labels {
-		labelSlice = append(labelSlice, label.Name)
+		labelSlice = append(labelSlice, LabelData{label.Name, label.Color, label.Description})
 	}
 
+	assigneesSlice := make([]string, 0, len(issue.Assignees))
+	for _, assignee := range issue.Assignees {
+		assigneesSlice = append(assigneesSlice, assignee.UserName)
+	}
+
+	var closedAt string
+	if issue.Closed != nil {
+		closedAt = issue.Closed.Format(time.RFC3339)
+	} else {
+		closedAt = ""
+	}
 	issueSlice := IssueData{
-		Index:   issue.Index,
-		Title:   issue.Title,
-		State:   string(issue.State),
-		Created: issue.Created.Format(time.RFC3339),
-		User:    issue.Poster.UserName,
-		Body:    issue.Body,
-		Labels:  labelSlice,
+		Index:     issue.Index,
+		Title:     issue.Title,
+		State:     string(issue.State),
+		Created:   issue.Created.Format(time.RFC3339),
+		User:      issue.Poster.UserName,
+		Body:      issue.Body,
+		Labels:    labelSlice,
+		Assignees: assigneesSlice,
+		Url:       issue.HTMLURL,
+		ClosedAt:  closedAt,
 	}
 
 	commentSlice := make([]CommentData, 0, 0)
