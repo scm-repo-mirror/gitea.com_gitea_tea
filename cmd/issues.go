@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"fmt"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/issues"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
@@ -64,12 +65,21 @@ func runIssueDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	if err != nil {
 		return err
 	}
-	print.IssueDetails(issue, reactions)
-
-	if issue.Comments > 0 {
-		err = interact.ShowCommentsMaybeInteractive(ctx, idx, issue.Comments)
+	if len(ctx.Output) > 0 {
+		fields, err := issues.IssueFieldsFlag.GetValues(cmd)
 		if err != nil {
-			return fmt.Errorf("error loading comments: %v", err)
+			return err
+		}
+		var issues = []*gitea.Issue{issue}
+		print.IssuesPullsList(issues, ctx.Output, fields)
+	} else {
+		print.IssueDetails(issue, reactions)
+
+		if issue.Comments > 0 {
+			err = interact.ShowCommentsMaybeInteractive(ctx, idx, issue.Comments)
+			if err != nil {
+				return fmt.Errorf("error loading comments: %v", err)
+			}
 		}
 	}
 

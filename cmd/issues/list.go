@@ -17,7 +17,7 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-var issueFieldsFlag = flags.FieldsFlag(print.IssueFields, []string{
+var IssueFieldsFlag = flags.FieldsFlag(print.IssueFields, []string{
 	"index", "title", "state", "author", "milestone", "labels", "owner", "repo",
 })
 
@@ -29,7 +29,7 @@ var CmdIssuesList = cli.Command{
 	Description: `List issues of the repository`,
 	ArgsUsage:   " ", // command does not accept arguments
 	Action:      RunIssuesList,
-	Flags:       append([]cli.Flag{issueFieldsFlag}, flags.IssueListingFlags...),
+	Flags:       append([]cli.Flag{IssueFieldsFlag}, flags.IssueListingFlags...),
 }
 
 // RunIssuesList list issues
@@ -122,7 +122,7 @@ func RunIssuesList(_ stdctx.Context, cmd *cli.Command) error {
 		}
 	}
 
-	fields, err := issueFieldsFlag.GetValues(cmd)
+	fields, err := IssueFieldsFlag.GetValues(cmd)
 	if err != nil {
 		return err
 	}
