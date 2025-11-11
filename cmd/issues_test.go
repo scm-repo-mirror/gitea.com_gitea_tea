@@ -23,8 +23,8 @@ const (
 	testRepo  = "testRepo"
 )
 
-func createTestIssue(comments int) gitea.Issue {
-	return gitea.Issue{
+func createTestIssue(comments int, isClosed bool) gitea.Issue {
+	var issue = gitea.Issue{
 		Index:   1,
 		Title:   "Test issue",
 		State:   gitea.StateOpen,
@@ -33,17 +33,35 @@ func createTestIssue(comments int) gitea.Issue {
 		Updated: time.Date(2025, 1, 11, 0, 0, 0, 0, time.UTC),
 		Labels: []*gitea.Label{
 			{
-				Name: "example/Label1",
+				Name:        "example/Label1",
+				Color:       "very red",
+				Description: "This is an example label",
 			},
 			{
-				Name: "example/Label2",
+				Name:        "example/Label2",
+				Color:       "hardly red",
+				Description: "This is another example label",
 			},
 		},
 		Comments: comments,
 		Poster: &gitea.User{
 			UserName: "testUser",
 		},
+		Assignees: []*gitea.User{
+			{UserName: "testUser"},
+			{UserName: "testUser3"},
+		},
+		HTMLURL: "<space holder>",
+		Closed:  nil, //2025-11-10T21:20:19Z
 	}
+
+	if isClosed {
+		var closed = time.Date(2025, 11, 10, 21, 20, 19, 0, time.UTC)
+		issue.Closed = &closed
+	}
+
+	return issue
+
 }
 
 func createTestIssueComments(comments int) []gitea.Comment {
@@ -74,6 +92,7 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 		flagComments bool
 		flagOutput   string
 		flagOut      string
+		closed       bool
 	}
 
 	cmd := cli.Command{
@@ -103,25 +122,31 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 	testCases := []test{
 		{
 			name:         "Simple issue with no comments, no comments requested",
-			issue:        createTestIssue(0),
+			issue:        createTestIssue(0, true),
 			comments:     []gitea.Comment{},
 			flagComments: false,
 		},
 		{
 			name:         "Simple issue with no comments, comments requested",
-			issue:        createTestIssue(0),
+			issue:        createTestIssue(0, true),
 			comments:     []gitea.Comment{},
 			flagComments: true,
 		},
 		{
 			name:         "Simple issue with comments, no comments requested",
-			issue:        createTestIssue(2),
+			issue:        createTestIssue(2, true),
 			comments:     createTestIssueComments(2),
 			flagComments: false,
 		},
 		{
 			name:         "Simple issue with comments, comments requested",
-			issue:        createTestIssue(2),
+			issue:        createTestIssue(2, true),
+			comments:     createTestIssueComments(2),
+			flagComments: true,
+		},
+		{
+			name:         "Simple issue with comments, comments requested, not closed",
+			issue:        createTestIssue(2, false),
 			comments:     createTestIssueComments(2),
 			flagComments: true,
 		},
@@ -152,6 +177,7 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 			server := httptest.NewServer(handler)
 
 			testContext.Login.URL = server.URL
+			testCase.issue.HTMLURL = fmt.Sprintf("%s/%s/%s/issues/%d/", testContext.Login.URL, testOwner, testRepo, testCase.issue.Index)
 
 			var outBuffer bytes.Buffer
 			testContext.Writer = &outBuffer
@@ -221,6 +247,19 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 			if body, ok := issueMap["body"].(string); !ok || body != testCase.issue.Body {
 				t.Errorf("issue body = %q, want %q", body, testCase.issue.Body)
 			}
+			if title, ok := issueMap["url"].(string); !ok || title != testCase.issue.HTMLURL {
+				t.Errorf("issue title = %q, want %q", title, testCase.issue.HTMLURL)
+			}
+
+			if testCase.issue.Closed != nil {
+				if closedAt, ok := issueMap["closedAt"].(string); !ok || closedAt != testCase.issue.Closed.Format(time.RFC3339) {
+					t.Errorf("issue title = %q, want %q", closedAt, testCase.issue.Closed.Format(time.RFC3339))
+				}
+			} else {
+				if closedAt, ok := issueMap["closedAt"].(string); !ok || closedAt != "" {
+					t.Errorf("issue title = %q, want %q", closedAt, "")
+				}
+			}
 
 			// Check labels
 			labelsInterface, ok := issueMap["labels"].([]interface{})
@@ -231,9 +270,39 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 				t.Errorf("labels len = %d, want %d", len(labelsInterface), len(testCase.issue.Labels))
 			}
 			for i, labelInterface := range labelsInterface {
-				label, ok := labelInterface.(string)
-				if !ok || label != testCase.issue.Labels[i].Name {
-					t.Errorf("label[%d] = %q, want %q", i, label, testCase.issue.Labels[i].Name)
+
+				labelMap, ok := labelInterface.(map[string]interface{})
+				if !ok {
+					t.Fatal("label is not a slice")
+				}
+
+				labelName, ok := labelMap["name"].(string)
+				if !ok || labelName != testCase.issue.Labels[i].Name {
+					t.Errorf("label[%d] = %q, want %q", i, labelName, testCase.issue.Labels[i].Name)
+				}
+
+				labelColor, ok := labelMap["color"].(string)
+				if !ok || labelColor != testCase.issue.Labels[i].Color {
+					t.Errorf("label[%d] = %q, want %q", i, labelColor, testCase.issue.Labels[i].Color)
+				}
+
+				labelDescription, ok := labelMap["description"].(string)
+				if !ok || labelDescription != testCase.issue.Labels[i].Description {
+					t.Errorf("label[%d] = %q, want %q", i, labelDescription, testCase.issue.Labels[i].Description)
+				}
+			}
+
+			assigneesInterface, ok := issueMap["assignees"].([]interface{})
+			if !ok {
+				t.Fatal("labels is not a slice")
+			}
+			if len(assigneesInterface) != len(testCase.issue.Assignees) {
+				t.Errorf("labels len = %d, want %d", len(assigneesInterface), len(testCase.issue.Assignees))
+			}
+			for i, assigneeInterface := range assigneesInterface {
+				assignee, ok := assigneeInterface.(string)
+				if !ok || assignee != testCase.issue.Assignees[i].UserName {
+					t.Errorf("label[%d] = %q, want %q", i, assignee, testCase.issue.Assignees[i].UserName)
 				}
 			}
 
