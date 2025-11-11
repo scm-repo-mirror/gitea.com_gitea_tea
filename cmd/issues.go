@@ -113,7 +113,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		User      string      `json:"user"`
 		Body      string      `json:"body"`
 		Assignees []string    `json:"assignees"`
-		Url       string      `json:"url"`
+		URL       string      `json:"url"`
 		ClosedAt  string      `json:"closedAt"`
 	}
 
@@ -149,7 +149,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Body:      issue.Body,
 		Labels:    labelSlice,
 		Assignees: assigneesSlice,
-		Url:       issue.HTMLURL,
+		URL:       issue.HTMLURL,
 		ClosedAt:  closedAt,
 	}
 
