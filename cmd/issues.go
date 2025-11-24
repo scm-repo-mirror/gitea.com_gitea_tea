@@ -156,7 +156,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 
 	commentSlice := make([]CommentData, 0, 0)
 
-	if ctx.IsSet("comments") && ctx.Bool("comments") {
+	if ctx.Bool("comments") {
 		comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
 		commentSlice = make([]CommentData, 0, len(comments))
 
