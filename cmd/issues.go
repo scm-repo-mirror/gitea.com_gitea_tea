@@ -93,10 +93,6 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 	opts := gitea.ListIssueCommentOptions{ListOptions: flags.GetListOptions()}
 
 	//Defining structures for print order
-	type OutputData struct {
-		Issue    interface{} `json:"issue"`
-		Comments interface{} `json:"comments"`
-	}
 
 	type LabelData struct {
 		Name        string `json:"name"`
@@ -122,6 +118,11 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Author  string `json:"author"`
 		Created string `json:"created"`
 		Body    string `json:"body"`
+	}
+
+	type OutputData struct {
+		Issue    IssueData     `json:"issue"`
+		Comments []CommentData `json:"comments"`
 	}
 
 	labelSlice := make([]LabelData, 0, len(issue.Labels))
