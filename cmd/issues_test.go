@@ -236,24 +236,22 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 				}
 			}
 
-			expected := outputData{
-				Issue: issueData{
-					Index:     testCase.issue.Index,
-					Title:     testCase.issue.Title,
-					State:     testCase.issue.State,
-					Created:   testCase.issue.Created,
-					User:      testCase.issue.Poster.UserName,
-					Body:      testCase.issue.Body,
-					URL:       testCase.issue.HTMLURL,
-					ClosedAt:  expectedClosedAt,
-					Labels:    expectedLabels,
-					Assignees: expectedAssignees,
-				},
-				Comments: expectedComments,
+			expected := issueData{
+				Index:     testCase.issue.Index,
+				Title:     testCase.issue.Title,
+				State:     testCase.issue.State,
+				Created:   testCase.issue.Created,
+				User:      testCase.issue.Poster.UserName,
+				Body:      testCase.issue.Body,
+				URL:       testCase.issue.HTMLURL,
+				ClosedAt:  expectedClosedAt,
+				Labels:    expectedLabels,
+				Assignees: expectedAssignees,
+				Comments:  expectedComments,
 			}
 
 			// validating reality
-			var actual outputData
+			var actual issueData
 			dec := json.NewDecoder(bytes.NewReader(outBuffer.Bytes()))
 			dec.DisallowUnknownFields()
 			err = dec.Decode(&actual)

@@ -37,6 +37,7 @@ type issueData struct {
 	Assignees []string        `json:"assignees"`
 	URL       string          `json:"url"`
 	ClosedAt  *time.Time      `json:"closedAt"`
+	Comments  []commentData   `json:"comments"`
 }
 
 type commentData struct {
@@ -44,11 +45,6 @@ type commentData struct {
 	Author  string    `json:"author"`
 	Created time.Time `json:"created"`
 	Body    string    `json:"body"`
-}
-
-type outputData struct {
-	Issue    issueData     `json:"issue"`
-	Comments []commentData `json:"comments"`
 }
 
 // CmdIssues represents to login a gitea server.
@@ -144,20 +140,19 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Assignees: assigneesSlice,
 		URL:       issue.HTMLURL,
 		ClosedAt:  issue.Closed,
+		Comments:  make([]commentData, 0, 0),
 	}
-
-	commentSlice := make([]commentData, 0, 0)
 
 	if ctx.Bool("comments") {
 		comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
-		commentSlice = make([]commentData, 0, len(comments))
+		issueSlice.Comments = make([]commentData, 0, len(comments))
 
 		if err != nil {
 			return err
 		}
 
 		for _, comment := range comments {
-			commentSlice = append(commentSlice, commentData{
+			issueSlice.Comments = append(issueSlice.Comments, commentData{
 				ID:      comment.ID,
 				Author:  comment.Poster.UserName,
 				Body:    comment.Body, // Selected Field
@@ -166,12 +161,8 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		}
 
 	}
-	data := outputData{
-		Issue:    issueSlice,
-		Comments: commentSlice,
-	}
 
-	jsonData, err := json.MarshalIndent(data, "", "\t")
+	jsonData, err := json.MarshalIndent(issueSlice, "", "\t")
 	if err != nil {
 		_, _ = fmt.Fprintf(ctx.ErrWriter, "could not marshal json: %v", err)
 		return err
