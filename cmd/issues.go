@@ -20,6 +20,37 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
+type labelData struct {
+	Name        string `json:"name"`
+	Color       string `json:"color"`
+	Description string `json:"description"`
+}
+
+type issueData struct {
+	Index     int64           `json:"index"`
+	Title     string          `json:"title"`
+	State     gitea.StateType `json:"state"`
+	Created   time.Time       `json:"created"`
+	Labels    []labelData     `json:"labels"`
+	User      string          `json:"user"`
+	Body      string          `json:"body"`
+	Assignees []string        `json:"assignees"`
+	URL       string          `json:"url"`
+	ClosedAt  *time.Time      `json:"closedAt"`
+}
+
+type commentData struct {
+	ID      int64     `json:"id"`
+	Author  string    `json:"author"`
+	Created time.Time `json:"created"`
+	Body    string    `json:"body"`
+}
+
+type outputData struct {
+	Issue    issueData     `json:"issue"`
+	Comments []commentData `json:"comments"`
+}
+
 // CmdIssues represents to login a gitea server.
 var CmdIssues = cli.Command{
 	Name:        "issues",
@@ -92,42 +123,9 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 	c := ctx.Login.Client()
 	opts := gitea.ListIssueCommentOptions{ListOptions: flags.GetListOptions()}
 
-	//Defining structures for print order
-
-	type LabelData struct {
-		Name        string `json:"name"`
-		Color       string `json:"color"`
-		Description string `json:"description"`
-	}
-
-	type IssueData struct {
-		Index     int64       `json:"index"`
-		Title     string      `json:"title"`
-		State     string      `json:"state"`
-		Created   string      `json:"created"`
-		Labels    []LabelData `json:"labels"`
-		User      string      `json:"user"`
-		Body      string      `json:"body"`
-		Assignees []string    `json:"assignees"`
-		URL       string      `json:"url"`
-		ClosedAt  string      `json:"closedAt"`
-	}
-
-	type CommentData struct {
-		ID      int64  `json:"id"`
-		Author  string `json:"author"`
-		Created string `json:"created"`
-		Body    string `json:"body"`
-	}
-
-	type OutputData struct {
-		Issue    IssueData     `json:"issue"`
-		Comments []CommentData `json:"comments"`
-	}
-
-	labelSlice := make([]LabelData, 0, len(issue.Labels))
+	labelSlice := make([]labelData, 0, len(issue.Labels))
 	for _, label := range issue.Labels {
-		labelSlice = append(labelSlice, LabelData{label.Name, label.Color, label.Description})
+		labelSlice = append(labelSlice, labelData{label.Name, label.Color, label.Description})
 	}
 
 	assigneesSlice := make([]string, 0, len(issue.Assignees))
@@ -135,46 +133,40 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		assigneesSlice = append(assigneesSlice, assignee.UserName)
 	}
 
-	var closedAt string
-	if issue.Closed != nil {
-		closedAt = issue.Closed.Format(time.RFC3339)
-	} else {
-		closedAt = ""
-	}
-	issueSlice := IssueData{
+	issueSlice := issueData{
 		Index:     issue.Index,
 		Title:     issue.Title,
-		State:     string(issue.State),
-		Created:   issue.Created.Format(time.RFC3339),
+		State:     issue.State,
+		Created:   issue.Created,
 		User:      issue.Poster.UserName,
 		Body:      issue.Body,
 		Labels:    labelSlice,
 		Assignees: assigneesSlice,
 		URL:       issue.HTMLURL,
-		ClosedAt:  closedAt,
+		ClosedAt:  issue.Closed,
 	}
 
-	commentSlice := make([]CommentData, 0, 0)
+	commentSlice := make([]commentData, 0, 0)
 
 	if ctx.Bool("comments") {
 		comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, issue.Index, opts)
-		commentSlice = make([]CommentData, 0, len(comments))
+		commentSlice = make([]commentData, 0, len(comments))
 
 		if err != nil {
 			return err
 		}
 
 		for _, comment := range comments {
-			commentSlice = append(commentSlice, CommentData{
+			commentSlice = append(commentSlice, commentData{
 				ID:      comment.ID,
 				Author:  comment.Poster.UserName,
 				Body:    comment.Body, // Selected Field
-				Created: comment.Created.Format(time.RFC3339),
+				Created: comment.Created,
 			})
 		}
 
 	}
-	data := OutputData{
+	data := outputData{
 		Issue:    issueSlice,
 		Comments: commentSlice,
 	}
