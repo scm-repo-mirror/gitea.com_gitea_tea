@@ -62,6 +62,12 @@ func createTestIssue(comments int, isClosed bool) gitea.Issue {
 		issue.Closed = &closed
 	}
 
+	if isClosed {
+		issue.State = gitea.StateClosed
+	} else {
+		issue.State = gitea.StateOpen
+	}
+
 	return issue
 
 }
