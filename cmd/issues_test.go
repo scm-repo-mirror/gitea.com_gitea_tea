@@ -27,6 +27,7 @@ const (
 
 func createTestIssue(comments int, isClosed bool) gitea.Issue {
 	var issue = gitea.Issue{
+		ID:      42,
 		Index:   1,
 		Title:   "Test issue",
 		State:   gitea.StateOpen,
@@ -92,7 +93,7 @@ func createTestIssueComments(comments int) []gitea.Comment {
 
 }
 
-func TestRunIssueDetailAsJSON(test *testing.T) {
+func TestRunIssueDetailAsJSON(t *testing.T) {
 	type TestCase struct {
 		name         string
 		issue        gitea.Issue
@@ -104,7 +105,7 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 	}
 
 	cmd := cli.Command{
-		Name: "test",
+		Name: "t",
 		Flags: []cli.Flag{
 			&cli.BoolFlag{
 				Name:  "comments",
@@ -161,18 +162,18 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 	}
 
 	for _, testCase := range testCases {
-		test.Run(testCase.name, func(test *testing.T) {
+		t.Run(testCase.name, func(t *testing.T) {
 			handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 				path := r.URL.Path
 				if path == fmt.Sprintf("/api/v1/repos/%s/%s/issues/%d/comments", testOwner, testRepo, testCase.issue.Index) {
 					jsonComments, err := json.Marshal(testCase.comments)
 					if err != nil {
-						require.NoError(test, err, "Testing setup failed: failed to marshal comments")
+						require.NoError(t, err, "Testing setup failed: failed to marshal comments")
 					}
 					w.Header().Set("Content-Type", "application/json")
 					w.WriteHeader(http.StatusOK)
 					_, err = w.Write(jsonComments)
-					require.NoError(test, err, "Testing setup failed: failed to write out comments")
+					require.NoError(t, err, "Testing setup failed: failed to write out comments")
 				} else {
 					http.NotFound(w, r)
 				}
@@ -198,13 +199,11 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 
 			server.Close()
 
-			require.NoError(test, err, "Failed to run issue detail as JSON")
+			require.NoError(t, err, "Failed to run issue detail as JSON")
 
 			out := outBuffer.String()
-			errOut := errBuffer.String()
 
-			require.Empty(test, errOut, "Unexpected error message returned from runIssueDetailAsJSON: %s", errOut)
-			require.NotEmpty(test, out, "Unexpected empty output from runIssueDetailAsJSON")
+			require.NotEmpty(t, out, "Unexpected empty output from runIssueDetailAsJSON")
 
 			//setting expectations
 
@@ -243,6 +242,7 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 			}
 
 			expected := issueData{
+				ID:        testCase.issue.ID,
 				Index:     testCase.issue.Index,
 				Title:     testCase.issue.Title,
 				State:     testCase.issue.State,
@@ -261,10 +261,9 @@ func TestRunIssueDetailAsJSON(test *testing.T) {
 			dec := json.NewDecoder(bytes.NewReader(outBuffer.Bytes()))
 			dec.DisallowUnknownFields()
 			err = dec.Decode(&actual)
-			require.NoError(test, err, "Failed to unmarshal output into struct")
+			require.NoError(t, err, "Failed to unmarshal output into struct")
 
-			//Note: Maybe using cmp.Diff(expected, actual) from github.com/google/go-cmp could be useful here
-			assert.Equal(test, expected, actual, "Expected structs differ from expected one")
+			assert.Equal(t, expected, actual, "Expected structs differ from expected one")
 		})
 	}
 

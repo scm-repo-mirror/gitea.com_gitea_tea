@@ -27,6 +27,7 @@ type labelData struct {
 }
 
 type issueData struct {
+	ID        int64           `json:"id"`
 	Index     int64           `json:"index"`
 	Title     string          `json:"title"`
 	State     gitea.StateType `json:"state"`
@@ -130,6 +131,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 	}
 
 	issueSlice := issueData{
+		ID:        issue.ID,
 		Index:     issue.Index,
 		Title:     issue.Title,
 		State:     issue.State,
@@ -140,7 +142,7 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 		Assignees: assigneesSlice,
 		URL:       issue.HTMLURL,
 		ClosedAt:  issue.Closed,
-		Comments:  make([]commentData, 0, 0),
+		Comments:  make([]commentData, 0),
 	}
 
 	if ctx.Bool("comments") {
@@ -164,7 +166,6 @@ func runIssueDetailAsJSON(ctx *context.TeaContext, issue *gitea.Issue) error {
 
 	jsonData, err := json.MarshalIndent(issueSlice, "", "\t")
 	if err != nil {
-		_, _ = fmt.Fprintf(ctx.ErrWriter, "could not marshal json: %v", err)
 		return err
 	}
 
