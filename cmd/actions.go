@@ -22,6 +22,7 @@ var CmdActions = cli.Command{
 	Commands: []*cli.Command{
 		&actions.CmdActionsSecrets,
 		&actions.CmdActionsVariables,
+		&actions.CmdActionsRuns,
 	},
 	Flags: []cli.Flag{
 		&cli.StringFlag{
