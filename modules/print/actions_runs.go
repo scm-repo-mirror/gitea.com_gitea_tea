@@ -51,13 +51,13 @@ func formatDurationMinutes(started, completed time.Time) string {
 	duration := end.Sub(started)
 	if duration < time.Minute {
 		return fmt.Sprintf("%ds", int(duration.Seconds()))
-	} else if duration < time.Hour {
-		return fmt.Sprintf("%dm", int(duration.Minutes()))
-	} else {
-		hours := int(duration.Hours())
-		minutes := int(duration.Minutes()) % 60
-		return fmt.Sprintf("%dh%dm", hours, minutes)
 	}
+	if duration < time.Hour {
+		return fmt.Sprintf("%dm", int(duration.Minutes()))
+	}
+	hours := int(duration.Hours())
+	minutes := int(duration.Minutes()) % 60
+	return fmt.Sprintf("%dh%dm", hours, minutes)
 }
 
 // ActionRunsList prints a list of workflow runs
