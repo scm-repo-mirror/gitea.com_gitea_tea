@@ -250,6 +250,7 @@ func (r TeaRepo) TeaGetCurrentBranchNameAndSHA() (string, string, error) {
 	return localHead.Name().Short(), localHead.Hash().String(), nil
 }
 
+// PushToCreatAgitFlowPR pushes the given head to the refs/for/<base>/<topic> ref on the remote to create an agit flow PR.
 func (r TeaRepo) PushToCreatAgitFlowPR(remoteName, head, base, topic, title, description string, auth git_transport.AuthMethod) error {
 	if !strings.HasPrefix(head, "refs/") {
 		head = "refs/heads/" + head

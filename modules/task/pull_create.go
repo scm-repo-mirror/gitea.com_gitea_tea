@@ -154,7 +154,7 @@ func GetDefaultPRTitle(header string) string {
 	return title
 }
 
-// CreatePull creates a agit flow PR in the given repo and prints the result
+// CreateAgitFlowPull creates a agit flow PR in the given repo and prints the result
 func CreateAgitFlowPull(ctx *context.TeaContext, remote, head, base, topic string,
 	opts *gitea.CreateIssueOption,
 	callback func(string) (string, error)) (err error) {
