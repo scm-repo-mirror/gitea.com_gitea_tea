@@ -17,11 +17,12 @@ var CmdActions = cli.Command{
 	Aliases:     []string{"action"},
 	Category:    catEntities,
 	Usage:       "Manage repository actions",
-	Description: "Manage repository actions including secrets, variables, and workflows",
+	Description: "Manage repository actions including secrets, variables, and workflow runs",
 	Action:      runActionsDefault,
 	Commands: []*cli.Command{
 		&actions.CmdActionsSecrets,
 		&actions.CmdActionsVariables,
+		&actions.CmdActionsRuns,
 	},
 	Flags: []cli.Flag{
 		&cli.StringFlag{
