@@ -10,7 +10,7 @@ import (
 func TestRunsLogsFlags(t *testing.T) {
 	cmd := CmdRunsLogs
 
-	expectedFlags := []string{"output", "remote", "login", "repo", "job"}
+	expectedFlags := []string{"output", "remote", "login", "repo", "job", "follow"}
 	for _, flagName := range expectedFlags {
 		found := false
 		for _, flag := range cmd.Flags {

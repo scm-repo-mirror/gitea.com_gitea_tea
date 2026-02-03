@@ -7,6 +7,7 @@ import (
 	stdctx "context"
 	"fmt"
 	"strconv"
+	"time"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
@@ -28,6 +29,11 @@ var CmdRunsLogs = cli.Command{
 			Name:  "job",
 			Usage: "specific job ID to view logs for (if omitted, shows all jobs)",
 		},
+		&cli.BoolFlag{
+			Name:    "follow",
+			Aliases: []string{"f"},
+			Usage:   "follow log output (like tail -f), requires job to be in progress",
+		},
 	}, flags.AllDefaultFlags...),
 }
 
@@ -45,12 +51,19 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 		return fmt.Errorf("invalid run ID: %s", runIDStr)
 	}
 
+	// Check if follow mode is enabled
+	follow := cmd.Bool("follow")
+
 	// If specific job ID provided, fetch only that job's logs
 	jobIDStr := cmd.String("job")
 	if jobIDStr != "" {
 		jobID, err := strconv.ParseInt(jobIDStr, 10, 64)
 		if err != nil {
 			return fmt.Errorf("invalid job ID: %s", jobIDStr)
+		}
+
+		if follow {
+			return followJobLogs(client, c, runID, jobID)
 		}
 
 		logs, _, err := client.GetRepoActionJobLogs(c.Owner, c.Repo, jobID)
@@ -76,10 +89,19 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 		return nil
 	}
 
+	// If following and multiple jobs, warn that following only works with specific job
+	if follow && len(jobs.Jobs) > 1 {
+		fmt.Printf("Warning: Following logs with multiple jobs is not supported. Use --job to follow a specific job.\n\n")
+	}
+
 	// Fetch logs for each job
 	for i, job := range jobs.Jobs {
 		if i > 0 {
 			fmt.Println()
+		}
+
+		if follow {
+			return followJobLogs(client, c, runID, job.ID)
 		}
 
 		fmt.Printf("Job: %s (ID: %d)\n", job.Name, job.ID)
@@ -93,6 +115,49 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 		}
 
 		fmt.Println(string(logs))
+	}
+
+	return nil
+}
+
+// followJobLogs continuously fetches and displays logs for a running job
+func followJobLogs(client *gitea.Client, c *context.TeaContext, runID, jobID int64) error {
+	var lastLogLength int
+
+	fmt.Printf("Following logs for job %d (press Ctrl+C to stop)...\n", jobID)
+	fmt.Println("---")
+
+	for {
+		// Fetch job status
+		job, _, err := client.GetRepoActionJob(c.Owner, c.Repo, jobID)
+		if err != nil {
+			return fmt.Errorf("failed to get job: %w", err)
+		}
+
+		// Check if job is still running
+		isRunning := job.Status == "in_progress" || job.Status == "queued" || job.Status == "pending"
+
+		// Fetch logs
+		logs, _, err := client.GetRepoActionJobLogs(c.Owner, c.Repo, jobID)
+		if err != nil {
+			return fmt.Errorf("failed to get logs: %w", err)
+		}
+
+		// Display new content only
+		if len(logs) > lastLogLength {
+			newLogs := string(logs)[lastLogLength:]
+			fmt.Print(newLogs)
+			lastLogLength = len(logs)
+		}
+
+		// If job is complete, exit
+		if !isRunning {
+			fmt.Printf("\n---\nJob completed with status: %s\n", job.Status)
+			break
+		}
+
+		// Wait before next poll
+		time.Sleep(2 * time.Second)
 	}
 
 	return nil
