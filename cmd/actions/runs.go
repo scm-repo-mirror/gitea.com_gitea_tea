@@ -20,6 +20,9 @@ var CmdActionsRuns = cli.Command{
 	Action:      runRunsDefault,
 	Commands: []*cli.Command{
 		&runs.CmdRunsList,
+		&runs.CmdRunsView,
+		&runs.CmdRunsDelete,
+		&runs.CmdRunsLogs,
 	},
 }
 
