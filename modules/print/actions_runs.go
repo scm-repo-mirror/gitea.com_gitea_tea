@@ -215,3 +215,40 @@ func ActionWorkflowJobDetails(job *gitea.ActionWorkflowJob) {
 		}
 	}
 }
+
+// WorkflowsList prints a list of workflow files with active status
+func WorkflowsList(workflows []*gitea.ContentsResponse, activeStatus map[string]bool, output string) {
+	t := table{
+		headers: []string{
+			"Active",
+			"Name",
+			"Path",
+			"Size",
+		},
+	}
+
+	machineReadable := isMachineReadable(output)
+
+	for _, workflow := range workflows {
+		// Check if this workflow file is active (has runs)
+		isActive := activeStatus[workflow.Name]
+		activeIndicator := formatBoolean(isActive, !machineReadable)
+
+		size := formatSize(int64(workflow.Size))
+
+		t.addRow(
+			activeIndicator,
+			workflow.Name,
+			workflow.Path,
+			size,
+		)
+	}
+
+	if len(workflows) == 0 {
+		fmt.Printf("No workflows found\n")
+		return
+	}
+
+	t.sort(1, true) // Sort by name column
+	t.print(output)
+}
