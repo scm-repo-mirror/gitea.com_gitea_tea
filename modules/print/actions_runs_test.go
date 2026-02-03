@@ -173,7 +173,7 @@ func TestFormatActionRunStatus(t *testing.T) {
 		{"queued", false, "⭮ queued"},
 		{"in_progress", false, "⭮ in_progress"},
 		{"skipped", false, "⊘ skipped"},
-		{"cancelled", false, "⊘ cancelled"},
+		{"canceled", false, "⊘ canceled"},
 		{"unknown", false, "? unknown"},
 		{"success", true, "success"},
 		{"failure", true, "failure"},

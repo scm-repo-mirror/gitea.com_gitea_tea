@@ -18,7 +18,7 @@ var actionRunStatusSymbols = map[string]string{
 	"queued":      "⭮ ",
 	"in_progress": "⭮ ",
 	"skipped":     "⊘ ",
-	"cancelled":   "⊘ ",
+	"canceled":    "⊘ ",
 	"completed":   "✓ ",
 	"waiting":     "⭮ ",
 	"blocked":     "⚠ ",

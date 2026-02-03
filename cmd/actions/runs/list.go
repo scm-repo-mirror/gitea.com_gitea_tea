@@ -28,7 +28,7 @@ var CmdRunsList = cli.Command{
 		&flags.PaginationLimitFlag,
 		&cli.StringFlag{
 			Name:  "status",
-			Usage: "Filter by status (success, failure, pending, queued, in_progress, skipped, cancelled)",
+			Usage: "Filter by status (success, failure, pending, queued, in_progress, skipped, canceled)",
 		},
 		&cli.StringFlag{
 			Name:  "branch",
