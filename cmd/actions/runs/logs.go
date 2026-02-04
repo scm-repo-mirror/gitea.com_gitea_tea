@@ -63,7 +63,7 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 		}
 
 		if follow {
-			return followJobLogs(client, c, runID, jobID)
+			return followJobLogs(client, c, jobID, "")
 		}
 
 		logs, _, err := client.GetRepoActionJobLogs(c.Owner, c.Repo, jobID)
@@ -89,19 +89,20 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 		return nil
 	}
 
-	// If following and multiple jobs, warn that following only works with specific job
+	// If following and multiple jobs, require --job flag
 	if follow && len(jobs.Jobs) > 1 {
-		fmt.Printf("Warning: Following logs with multiple jobs is not supported. Use --job to follow a specific job.\n\n")
+		return fmt.Errorf("--follow requires --job when run has multiple jobs (found %d jobs)", len(jobs.Jobs))
+	}
+
+	// If following with single job, follow it
+	if follow && len(jobs.Jobs) == 1 {
+		return followJobLogs(client, c, jobs.Jobs[0].ID, jobs.Jobs[0].Name)
 	}
 
 	// Fetch logs for each job
 	for i, job := range jobs.Jobs {
 		if i > 0 {
 			fmt.Println()
-		}
-
-		if follow {
-			return followJobLogs(client, c, runID, job.ID)
 		}
 
 		fmt.Printf("Job: %s (ID: %d)\n", job.Name, job.ID)
@@ -121,10 +122,14 @@ func runRunsLogs(ctx stdctx.Context, cmd *cli.Command) error {
 }
 
 // followJobLogs continuously fetches and displays logs for a running job
-func followJobLogs(client *gitea.Client, c *context.TeaContext, runID, jobID int64) error {
+func followJobLogs(client *gitea.Client, c *context.TeaContext, jobID int64, jobName string) error {
 	var lastLogLength int
 
-	fmt.Printf("Following logs for job %d (press Ctrl+C to stop)...\n", jobID)
+	if jobName != "" {
+		fmt.Printf("Following logs for job '%s' (ID: %d) - press Ctrl+C to stop...\n", jobName, jobID)
+	} else {
+		fmt.Printf("Following logs for job %d (press Ctrl+C to stop)...\n", jobID)
+	}
 	fmt.Println("---")
 
 	for {

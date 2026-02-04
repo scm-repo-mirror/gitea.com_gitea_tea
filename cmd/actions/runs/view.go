@@ -27,7 +27,7 @@ var CmdRunsView = cli.Command{
 	Flags: append([]cli.Flag{
 		&cli.BoolFlag{
 			Name:  "jobs",
-			Usage: "show jobs table (default: true)",
+			Usage: "show jobs table",
 			Value: true,
 		},
 	}, flags.AllDefaultFlags...),
@@ -65,8 +65,8 @@ func runRunsView(ctx stdctx.Context, cmd *cli.Command) error {
 			return fmt.Errorf("failed to get jobs: %w", err)
 		}
 
-		if len(jobs.Jobs) > 0 {
-			fmt.Printf("\n---\n\n")
+		if jobs != nil && len(jobs.Jobs) > 0 {
+			fmt.Printf("\nJobs:\n\n")
 			print.ActionWorkflowJobsList(jobs.Jobs, c.Output)
 		}
 	}

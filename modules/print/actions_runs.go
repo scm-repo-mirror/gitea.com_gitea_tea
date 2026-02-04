@@ -10,33 +10,6 @@ import (
 	"code.gitea.io/sdk/gitea"
 )
 
-// actionRunStatusSymbols maps workflow run status to visual indicators
-var actionRunStatusSymbols = map[string]string{
-	"success":     "✓ ",
-	"failure":     "✘ ",
-	"pending":     "⭮ ",
-	"queued":      "⭮ ",
-	"in_progress": "⭮ ",
-	"skipped":     "⊘ ",
-	"canceled":    "⊘ ",
-	"completed":   "✓ ",
-	"waiting":     "⭮ ",
-	"blocked":     "⚠ ",
-}
-
-// formatActionRunStatus returns a formatted status string with symbol
-func formatActionRunStatus(status string, machineReadable bool) string {
-	if machineReadable {
-		return status
-	}
-
-	symbol, ok := actionRunStatusSymbols[status]
-	if !ok {
-		symbol = "? "
-	}
-	return symbol + status
-}
-
 // formatDurationMinutes formats duration in a human-readable way
 func formatDurationMinutes(started, completed time.Time) string {
 	if started.IsZero() {
@@ -60,6 +33,14 @@ func formatDurationMinutes(started, completed time.Time) string {
 	return fmt.Sprintf("%dh%dm", hours, minutes)
 }
 
+// getWorkflowDisplayName returns the display title or falls back to path
+func getWorkflowDisplayName(run *gitea.ActionWorkflowRun) string {
+	if run.DisplayTitle != "" {
+		return run.DisplayTitle
+	}
+	return run.Path
+}
+
 // ActionRunsList prints a list of workflow runs
 func ActionRunsList(runs []*gitea.ActionWorkflowRun, output string) {
 	t := table{
@@ -77,16 +58,12 @@ func ActionRunsList(runs []*gitea.ActionWorkflowRun, output string) {
 	machineReadable := isMachineReadable(output)
 
 	for _, run := range runs {
-		workflowName := run.DisplayTitle
-		if workflowName == "" {
-			workflowName = run.Path
-		}
-
+		workflowName := getWorkflowDisplayName(run)
 		duration := formatDurationMinutes(run.StartedAt, run.CompletedAt)
 
 		t.addRow(
 			fmt.Sprintf("%d", run.ID),
-			formatActionRunStatus(run.Status, machineReadable),
+			run.Status,
 			workflowName,
 			run.HeadBranch,
 			run.Event,
@@ -106,10 +83,7 @@ func ActionRunsList(runs []*gitea.ActionWorkflowRun, output string) {
 
 // ActionRunDetails prints detailed information about a workflow run
 func ActionRunDetails(run *gitea.ActionWorkflowRun) {
-	workflowName := run.DisplayTitle
-	if workflowName == "" {
-		workflowName = run.Path
-	}
+	workflowName := getWorkflowDisplayName(run)
 
 	fmt.Printf("Run ID: %d\n", run.ID)
 	fmt.Printf("Run Number: %d\n", run.RunNumber)
@@ -164,7 +138,7 @@ func ActionWorkflowJobsList(jobs []*gitea.ActionWorkflowJob, output string) {
 		t.addRow(
 			fmt.Sprintf("%d", job.ID),
 			job.Name,
-			formatActionRunStatus(job.Status, machineReadable),
+			job.Status,
 			runner,
 			FormatTime(job.StartedAt, machineReadable),
 			duration,
@@ -180,42 +154,6 @@ func ActionWorkflowJobsList(jobs []*gitea.ActionWorkflowJob, output string) {
 	t.print(output)
 }
 
-// ActionWorkflowJobDetails prints detailed information about a workflow job
-func ActionWorkflowJobDetails(job *gitea.ActionWorkflowJob) {
-	fmt.Printf("Job ID: %d\n", job.ID)
-	fmt.Printf("Run ID: %d\n", job.RunID)
-	fmt.Printf("Name: %s\n", job.Name)
-	fmt.Printf("Status: %s\n", job.Status)
-	if job.Conclusion != "" {
-		fmt.Printf("Conclusion: %s\n", job.Conclusion)
-	}
-	fmt.Printf("Branch: %s\n", job.HeadBranch)
-	fmt.Printf("Head SHA: %s\n", job.HeadSha)
-	fmt.Printf("Started: %s\n", FormatTime(job.StartedAt, false))
-	if !job.CompletedAt.IsZero() {
-		fmt.Printf("Completed: %s\n", FormatTime(job.CompletedAt, false))
-		duration := formatDurationMinutes(job.StartedAt, job.CompletedAt)
-		fmt.Printf("Duration: %s\n", duration)
-	}
-	if job.RunnerName != "" {
-		fmt.Printf("Runner: %s\n", job.RunnerName)
-	}
-	if job.RunAttempt > 1 {
-		fmt.Printf("Attempt: %d\n", job.RunAttempt)
-	}
-
-	if len(job.Steps) > 0 {
-		fmt.Printf("\nSteps:\n")
-		for _, step := range job.Steps {
-			status := step.Status
-			if step.Conclusion != "" {
-				status = fmt.Sprintf("%s (%s)", step.Status, step.Conclusion)
-			}
-			fmt.Printf("  %d. %s - %s\n", step.Number, step.Name, status)
-		}
-	}
-}
-
 // WorkflowsList prints a list of workflow files with active status
 func WorkflowsList(workflows []*gitea.ContentsResponse, activeStatus map[string]bool, output string) {
 	t := table{
@@ -223,7 +161,6 @@ func WorkflowsList(workflows []*gitea.ContentsResponse, activeStatus map[string]
 			"Active",
 			"Name",
 			"Path",
-			"Size",
 		},
 	}
 
@@ -234,13 +171,10 @@ func WorkflowsList(workflows []*gitea.ContentsResponse, activeStatus map[string]
 		isActive := activeStatus[workflow.Name]
 		activeIndicator := formatBoolean(isActive, !machineReadable)
 
-		size := formatSize(int64(workflow.Size))
-
 		t.addRow(
 			activeIndicator,
 			workflow.Name,
 			workflow.Path,
-			size,
 		)
 	}
 

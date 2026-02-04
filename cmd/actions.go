@@ -42,7 +42,6 @@ var CmdActions = cli.Command{
 	},
 }
 
-func runActionsDefault(ctx stdctx.Context, cmd *cli.Command) error {
-	// Default to showing help
-	return cli.ShowCommandHelp(ctx, cmd, "actions")
+func runActionsDefault(_ stdctx.Context, cmd *cli.Command) error {
+	return cli.ShowSubcommandHelp(cmd)
 }

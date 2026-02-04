@@ -59,7 +59,7 @@ func parseTimeFlag(value string) (time.Time, error) {
 		return time.Time{}, nil
 	}
 
-	// Try parsing as duration (e.g., "24h", "7d")
+	// Try parsing as duration (e.g., "24h", "168h")
 	if duration, err := time.ParseDuration(value); err == nil {
 		return time.Now().Add(-duration), nil
 	}
@@ -109,6 +109,11 @@ func RunRunsList(ctx stdctx.Context, cmd *cli.Command) error {
 	})
 	if err != nil {
 		return err
+	}
+
+	if runs == nil {
+		print.ActionRunsList(nil, c.Output)
+		return nil
 	}
 
 	// Filter by time if specified

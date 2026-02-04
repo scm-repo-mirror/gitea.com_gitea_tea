@@ -38,41 +38,25 @@ func RunWorkflowsList(ctx stdctx.Context, cmd *cli.Command) error {
 	// Try to list workflow files from .gitea/workflows directory
 	var workflows []*gitea.ContentsResponse
 
-	contents, _, err := client.ListContents(c.Owner, c.Repo, "", ".gitea/workflows")
+	// Try .gitea/workflows first, then .github/workflows
+	workflowDir := ".gitea/workflows"
+	contents, _, err := client.ListContents(c.Owner, c.Repo, "", workflowDir)
 	if err != nil {
-		// Directory might not exist, try listing from root to find workflow dirs
-		rootContents, _, rootErr := client.ListContents(c.Owner, c.Repo, "", "")
-		if rootErr != nil {
-			return fmt.Errorf("failed to list repository contents: %w", rootErr)
+		workflowDir = ".github/workflows"
+		contents, _, err = client.ListContents(c.Owner, c.Repo, "", workflowDir)
+		if err != nil {
+			fmt.Printf("No workflow files found\n")
+			return nil
 		}
+	}
 
-		// Look for workflow directories (.gitea/workflows or .github/workflows)
-		for _, content := range rootContents {
-			if content.Type == "dir" && (strings.Contains(content.Name, "workflows") || strings.Contains(content.Name, ".github")) {
-				// Try to list inside this directory
-				workflowFiles, _, subErr := client.ListContents(c.Owner, c.Repo, "", content.Name)
-				if subErr == nil {
-					for _, wf := range workflowFiles {
-						if wf.Type == "file" {
-							ext := strings.ToLower(filepath.Ext(wf.Name))
-							if ext == ".yml" || ext == ".yaml" {
-								wf.Path = content.Name + "/" + wf.Name
-								workflows = append(workflows, wf)
-							}
-						}
-					}
-				}
-			}
-		}
-	} else {
-		// Filter for workflow files (.yml and .yaml)
-		for _, content := range contents {
-			if content.Type == "file" {
-				ext := strings.ToLower(filepath.Ext(content.Name))
-				if ext == ".yml" || ext == ".yaml" {
-					content.Path = ".gitea/workflows/" + content.Name
-					workflows = append(workflows, content)
-				}
+	// Filter for workflow files (.yml and .yaml)
+	for _, content := range contents {
+		if content.Type == "file" {
+			ext := strings.ToLower(filepath.Ext(content.Name))
+			if ext == ".yml" || ext == ".yaml" {
+				content.Path = workflowDir + "/" + content.Name
+				workflows = append(workflows, content)
 			}
 		}
 	}

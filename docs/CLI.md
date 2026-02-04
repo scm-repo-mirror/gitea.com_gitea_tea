@@ -1425,7 +1425,7 @@ List workflow runs
 
 View workflow run details
 
-**--jobs**: show jobs table (default: true)
+**--jobs**: show jobs table
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
