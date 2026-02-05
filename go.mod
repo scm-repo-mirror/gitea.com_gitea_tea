@@ -10,7 +10,8 @@ require (
 	github.com/araddon/dateparse v0.0.0-20210429162001-6b43995a97de
 	github.com/charmbracelet/glamour v0.10.0
 	github.com/charmbracelet/huh v0.8.0
-	github.com/charmbracelet/lipgloss v1.1.1-0.20260202080749-832bc9d6b9d2
+	github.com/charmbracelet/lipgloss v1.1.1-0.20250404203927-76690c660834
+	github.com/charmbracelet/lipgloss/v2 v2.0.0-beta.3
 	github.com/enescakir/emoji v1.0.0
 	github.com/go-git/go-git/v5 v5.16.4
 	github.com/muesli/termenv v0.16.0
