@@ -113,7 +113,7 @@ var CmdLoginHelper = cli.Command{
 				}
 
 				if len(userConfig.Token) == 0 {
-					log.Fatal("User no set")
+					log.Fatal("User not set")
 				}
 
 				host, err := url.Parse(userConfig.URL)
