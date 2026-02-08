@@ -5,19 +5,24 @@ package cmd
 
 import (
 	"bytes"
+	stdctx "context"
 	"encoding/json"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
 	"code.gitea.io/sdk/gitea"
+	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/context"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
+	"gopkg.in/yaml.v3"
 )
 
 const (
@@ -261,4 +266,87 @@ func TestRunIssueDetailAsJSON(t *testing.T) {
 			assert.Equal(t, expected, actual, "Expected structs differ from expected one")
 		})
 	}
+}
+
+func TestRunIssueDetailUsesOwnerFlag(t *testing.T) {
+	issueIndex := int64(12)
+	expectedOwner := "overrideOwner"
+	expectedRepo := "overrideRepo"
+	issue := gitea.Issue{
+		ID:      99,
+		Index:   issueIndex,
+		Title:   "Owner override test",
+		State:   gitea.StateOpen,
+		Created: time.Date(2025, 11, 1, 10, 0, 0, 0, time.UTC),
+		Poster: &gitea.User{
+			UserName: "tester",
+		},
+		HTMLURL: "https://example.test/issues/12",
+	}
+
+	handler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case fmt.Sprintf("/api/v1/repos/%s/%s/issues/%d", expectedOwner, expectedRepo, issueIndex):
+			jsonIssue, err := json.Marshal(issue)
+			require.NoError(t, err, "Testing setup failed: failed to marshal issue")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			_, err = w.Write(jsonIssue)
+			require.NoError(t, err, "Testing setup failed: failed to write issue")
+		case fmt.Sprintf("/api/v1/repos/%s/%s/issues/%d/reactions", expectedOwner, expectedRepo, issueIndex):
+			jsonReactions, err := json.Marshal([]gitea.Reaction{})
+			require.NoError(t, err, "Testing setup failed: failed to marshal reactions")
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusOK)
+			_, err = w.Write(jsonReactions)
+			require.NoError(t, err, "Testing setup failed: failed to write reactions")
+		default:
+			http.NotFound(w, r)
+		}
+	})
+
+	server := httptest.NewServer(handler)
+	defer server.Close()
+
+	configDir := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configDir)
+	configPath := filepath.Join(configDir, "tea", "config.yml")
+	require.NoError(t, os.MkdirAll(filepath.Dir(configPath), 0o700))
+
+	configData := config.LocalConfig{
+		Logins: []config.Login{{
+			Name:    "testLogin",
+			URL:     server.URL,
+			Token:   "token",
+			User:    "loginUser",
+			Default: true,
+		}},
+	}
+	configBytes, err := yaml.Marshal(configData)
+	require.NoError(t, err, "Testing setup failed: failed to marshal config")
+	require.NoError(t, os.WriteFile(configPath, configBytes, 0o600))
+
+	cmd := cli.Command{
+		Name: "issues",
+		Flags: []cli.Flag{
+			&flags.LoginFlag,
+			&flags.RepoFlag,
+			&flags.RemoteFlag,
+			&flags.OutputFlag,
+			&cli.StringFlag{Name: "owner"},
+			&cli.BoolFlag{Name: "comments"},
+		},
+	}
+	var outBuffer bytes.Buffer
+	var errBuffer bytes.Buffer
+	cmd.Writer = &outBuffer
+	cmd.ErrWriter = &errBuffer
+	require.NoError(t, cmd.Set("login", "testLogin"))
+	require.NoError(t, cmd.Set("repo", expectedRepo))
+	require.NoError(t, cmd.Set("owner", expectedOwner))
+	require.NoError(t, cmd.Set("output", "json"))
+	require.NoError(t, cmd.Set("comments", "false"))
+
+	err = runIssueDetail(stdctx.Background(), &cmd, fmt.Sprintf("%d", issueIndex))
+	require.NoError(t, err, "Expected runIssueDetail to succeed")
 }
