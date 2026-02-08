@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strings"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/task"
 	"code.gitea.io/tea/modules/utils"
 
-	"code.gitea.io/sdk/gitea"
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 )
 
 // MergePull interactively creates a PR
@@ -80,15 +80,15 @@ func getPullIndex(ctx *context.TeaContext, branch string) (int64, error) {
 
 		prOptions = append(prOptions, loadMoreOption)
 
-		if err := huh.NewSelect[string]().
-			Title("Select a PR to merge:").
-			Options(huh.NewOptions(prOptions...)...).
-			Value(&selected).
-			Filtering(true).
-			Run(); err != nil {
+		q := &survey.Select{
+			Message:  "Select a PR to merge",
+			Options:  prOptions,
+			PageSize: 10,
+		}
+		err = survey.AskOne(q, &selected)
+		if err != nil {
 			return 0, err
 		}
-
 		if selected != loadMoreOption {
 			break
 		}

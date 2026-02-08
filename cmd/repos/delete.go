@@ -10,7 +10,7 @@ import (
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 	"github.com/urfave/cli/v3"
 )
 
@@ -63,16 +63,15 @@ func runRepoDelete(_ stdctx.Context, cmd *cli.Command) error {
 
 	if !ctx.Bool("force") {
 		var enteredRepoSlug string
-		if err := huh.NewInput().
-			Title(fmt.Sprintf("Confirm the deletion of the repository '%s' by typing its name: ", repoSlug)).
-			Validate(huh.ValidateNotEmpty()).
-			Value(&enteredRepoSlug).
-			Run(); err != nil {
+		promptRepoName := &survey.Input{
+			Message: fmt.Sprintf("Confirm the deletion of the repository '%s' by typing its name: ", repoSlug),
+		}
+		if err := survey.AskOne(promptRepoName, &enteredRepoSlug, survey.WithValidator(survey.Required)); err != nil {
 			return err
 		}
 
 		if enteredRepoSlug != repoSlug {
-			return fmt.Errorf("entered wrong repository name '%s', expected '%s'", enteredRepoSlug, repoSlug)
+			return fmt.Errorf("Entered wrong repository name '%s', expected '%s'", enteredRepoSlug, repoSlug)
 		}
 	}
 

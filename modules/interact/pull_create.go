@@ -7,18 +7,16 @@ import (
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/task"
-	"code.gitea.io/tea/modules/theme"
 
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 )
 
 // CreatePull interactively creates a PR
 func CreatePull(ctx *context.TeaContext) (err error) {
 	var (
 		base, head           string
-		allowMaintainerEdits = true
-
-		agit bool
+		allowMaintainerEdits bool
+		agit                 bool
 	)
 
 	// owner, repo
@@ -30,22 +28,24 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 	if base, err = task.GetDefaultPRBase(ctx.Login, ctx.Owner, ctx.Repo); err != nil {
 		return err
 	}
+	promptC := &survey.Confirm{Message: "Do you want to create an agit flow pull request?", Default: false}
+	if err := survey.AskOne(promptC, &agit); err != nil {
+		return err
+	}
+	promptI := &survey.Input{Message: "Target branch:", Default: base}
+	if err := survey.AskOne(promptI, &base); err != nil {
+		return err
+	}
 
+	// head
 	var headOwner, headBranch string
-	validator := huh.ValidateNotEmpty()
+	promptOpts := survey.WithValidator(survey.Required)
+
 	if ctx.LocalRepo != nil {
 		headOwner, headBranch, err = task.GetDefaultPRHead(ctx.LocalRepo)
 		if err == nil {
-			validator = func(string) error { return nil }
+			promptOpts = nil
 		}
-	}
-
-	if err := huh.NewConfirm().
-		Title("Do you want to create an agit flow pull request?").
-		Value(&agit).
-		WithTheme(theme.GetTheme()).
-		Run(); err != nil {
-		return err
 	}
 
 	if agit {
@@ -59,28 +59,16 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 		head = "HEAD"
 		baseRemote = "origin"
 
-		if err := huh.NewForm(
-			huh.NewGroup(
-				huh.NewInput().
-					Title("Target branch:").
-					Value(&base).
-					Validate(huh.ValidateNotEmpty()),
-
-				huh.NewInput().
-					Title("Source repo remote:").
-					Value(&baseRemote),
-
-				huh.NewInput().
-					Title("Topic branch:").
-					Value(&topic).
-					Validate(validator),
-
-				huh.NewInput().
-					Title("Head branch:").
-					Value(&head).
-					Validate(validator),
-			),
-		).Run(); err != nil {
+		promptI = &survey.Input{Message: "Source repo remote:", Default: baseRemote}
+		if err := survey.AskOne(promptI, &baseRemote); err != nil {
+			return err
+		}
+		promptI = &survey.Input{Message: "Topic branch:", Default: topic}
+		if err := survey.AskOne(promptI, &topic, promptOpts); err != nil {
+			return err
+		}
+		promptI = &survey.Input{Message: "Head branch:", Default: head}
+		if err := survey.AskOne(promptI, &head, promptOpts); err != nil {
 			return err
 		}
 
@@ -100,27 +88,17 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 		)
 	}
 
-	if err := huh.NewForm(
-		huh.NewGroup(
-			huh.NewInput().
-				Title("Target branch:").
-				Value(&base).
-				Validate(huh.ValidateNotEmpty()),
+	promptI = &survey.Input{Message: "Source repo owner:", Default: headOwner}
+	if err := survey.AskOne(promptI, &headOwner); err != nil {
+		return err
+	}
+	promptI = &survey.Input{Message: "Source branch:", Default: headBranch}
+	if err := survey.AskOne(promptI, &headBranch, promptOpts); err != nil {
+		return err
+	}
 
-			huh.NewInput().
-				Title("Source repo owner:").
-				Value(&headOwner),
-
-			huh.NewInput().
-				Title("Source branch:").
-				Value(&headBranch).
-				Validate(validator),
-
-			huh.NewConfirm().
-				Title("Allow maintainers to push to the base branch:").
-				Value(&allowMaintainerEdits),
-		),
-	).Run(); err != nil {
+	promptC = &survey.Confirm{Message: "Allow Maintainers to push to the base branch", Default: true}
+	if err := survey.AskOne(promptC, &allowMaintainerEdits); err != nil {
 		return err
 	}
 

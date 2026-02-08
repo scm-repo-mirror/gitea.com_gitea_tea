@@ -19,9 +19,8 @@ import (
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/debug"
 	"code.gitea.io/tea/modules/httputil"
-	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 	"golang.org/x/oauth2"
 )
 
@@ -365,13 +364,8 @@ func (l *Login) Client(options ...gitea.ClientOption) *gitea.Client {
 
 func (l *Login) askForSSHPassphrase() {
 	if ok, err := utils.IsKeyEncrypted(l.SSHKey); ok && err == nil && l.SSHPassphrase == "" {
-		if err := huh.NewInput().
-			Title("ssh-key is encrypted please enter the passphrase: ").
-			Validate(huh.ValidateNotEmpty()).
-			EchoMode(huh.EchoModePassword).
-			Value(&l.SSHPassphrase).
-			WithTheme(theme.GetTheme()).
-			Run(); err != nil {
+		promptPW := &survey.Password{Message: "ssh-key is encrypted please enter the passphrase: "}
+		if err = survey.AskOne(promptPW, &l.SSHPassphrase, survey.WithValidator(survey.Required)); err != nil {
 			log.Fatal(err)
 		}
 	}

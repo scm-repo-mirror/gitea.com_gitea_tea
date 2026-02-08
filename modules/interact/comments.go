@@ -11,9 +11,8 @@ import (
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/print"
-	"code.gitea.io/tea/modules/theme"
 
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 	"golang.org/x/term"
 )
 
@@ -48,12 +47,9 @@ func ShowCommentsPaginated(ctx *context.TeaContext, idx int64, totalComments int
 	// NOTE: as of gitea 1.13, pagination is not provided by this endpoint, but handles
 	// this function gracefully anyways.
 	for {
-		loadComments := true
-		if err := huh.NewConfirm().
-			Title(prompt).
-			Value(&loadComments).
-			WithTheme(theme.GetTheme()).
-			Run(); err != nil {
+		loadComments := false
+		confirm := survey.Confirm{Message: prompt, Default: true}
+		if err := survey.AskOne(&confirm, &loadComments); err != nil {
 			return err
 		} else if !loadComments {
 			break

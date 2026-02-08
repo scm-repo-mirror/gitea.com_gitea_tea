@@ -46,10 +46,7 @@ var CmdPullsMerge = cli.Command{
 
 		if ctx.Args().Len() != 1 {
 			// If no PR index is provided, try interactive mode
-			if err := interact.MergePull(ctx); err != nil && !interact.IsQuitting(err) {
-				return err
-			}
-			return nil
+			return interact.MergePull(ctx)
 		}
 
 		idx, err := utils.ArgToIndex(ctx.Args().First())

@@ -12,10 +12,9 @@ import (
 
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/git"
-	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
 
-	"github.com/charmbracelet/huh"
+	"github.com/AlecAivazis/survey/v2"
 	gogit "github.com/go-git/go-git/v5"
 	"github.com/urfave/cli/v3"
 )
@@ -133,11 +132,11 @@ and then run your command again.`)
 		// Only prompt for confirmation if the fallback login is not explicitly set as default
 		if !c.Login.Default {
 			fallback := false
-			if err := huh.NewConfirm().
-				Title(fmt.Sprintf("NOTE: no gitea login detected, whether falling back to login '%s'?", c.Login.Name)).
-				Value(&fallback).
-				WithTheme(theme.GetTheme()).
-				Run(); err != nil {
+			promptYN := &survey.Confirm{
+				Message: fmt.Sprintf("NOTE: no gitea login detected, whether falling back to login '%s'?", c.Login.Name),
+				Default: fallback,
+			}
+			if err = survey.AskOne(promptYN, &fallback); err != nil {
 				log.Fatalf("Get confirm failed: %v", err)
 			}
 			if !fallback {
