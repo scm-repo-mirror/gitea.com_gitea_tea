@@ -7,46 +7,46 @@ import "testing"
 
 func TestShouldCheckTokenUniqueness(t *testing.T) {
 	tests := []struct {
-		name               string
-		token              string
-		sshAgent           bool
-		sshKey             string
-		sshCertPrincipal   string
-		sshKeyFingerprint  string
+		name                string
+		token               string
+		sshAgent            bool
+		sshKey              string
+		sshCertPrincipal    string
+		sshKeyFingerprint   string
 		wantCheckUniqueness bool
 	}{
 		{
-			name:               "empty token",
-			token:              "",
+			name:                "empty token",
+			token:               "",
 			wantCheckUniqueness: false,
 		},
 		{
-			name:               "token only",
-			token:              "token",
+			name:                "token only",
+			token:               "token",
 			wantCheckUniqueness: true,
 		},
 		{
-			name:               "token with ssh agent",
-			token:              "token",
-			sshAgent:           true,
+			name:                "token with ssh agent",
+			token:               "token",
+			sshAgent:            true,
 			wantCheckUniqueness: false,
 		},
 		{
-			name:               "token with ssh key path",
-			token:              "token",
-			sshKey:             "~/.ssh/id_ed25519",
+			name:                "token with ssh key path",
+			token:               "token",
+			sshKey:              "~/.ssh/id_ed25519",
 			wantCheckUniqueness: false,
 		},
 		{
-			name:               "token with ssh cert principal",
-			token:              "token",
-			sshCertPrincipal:   "principal",
+			name:                "token with ssh cert principal",
+			token:               "token",
+			sshCertPrincipal:    "principal",
 			wantCheckUniqueness: false,
 		},
 		{
-			name:               "token with ssh key fingerprint",
-			token:              "token",
-			sshKeyFingerprint:  "SHA256:example",
+			name:                "token with ssh key fingerprint",
+			token:               "token",
+			sshKeyFingerprint:   "SHA256:example",
 			wantCheckUniqueness: false,
 		},
 	}
