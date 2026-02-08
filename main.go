@@ -11,9 +11,11 @@ import (
 
 	"code.gitea.io/tea/cmd"
 	"code.gitea.io/tea/modules/debug"
+	"code.gitea.io/tea/modules/theme"
 )
 
 func main() {
+	theme.ConfigureLipglossBackground()
 	app := cmd.App()
 	app.Flags = append(app.Flags, debug.CliFlag())
 	err := app.Run(context.Background(), preprocessArgs(os.Args))
