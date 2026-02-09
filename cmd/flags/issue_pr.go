@@ -93,10 +93,12 @@ var issuePRFlags = append([]cli.Flag{
 	&cli.StringFlag{
 		Name:    "title",
 		Aliases: []string{"t"},
+		Usage:   "Edit issue/pull title (use empty string to unset when editing)",
 	},
 	&cli.StringFlag{
 		Name:    "description",
 		Aliases: []string{"d"},
+		Usage:   "Edit issue/pull description (markdown). Read from stdin when piped; empty opens editor/unsets.",
 	},
 	&cli.StringFlag{
 		Name:    "referenced-version",
