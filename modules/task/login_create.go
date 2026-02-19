@@ -144,10 +144,6 @@ func CreateLogin(name, token, user, passwd, otp, scopes, sshKey, giteaURL, sshCe
 }
 
 func shouldCheckTokenUniqueness(token string, sshAgent bool, sshKey, sshCertPrincipal, sshKeyFingerprint string) bool {
-	if token == "" {
-		return false
-	}
-
 	if sshAgent || sshKey != "" || sshCertPrincipal != "" || sshKeyFingerprint != "" {
 		return false
 	}
