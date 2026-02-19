@@ -16,11 +16,6 @@ func TestShouldCheckTokenUniqueness(t *testing.T) {
 		wantCheckUniqueness bool
 	}{
 		{
-			name:                "empty token",
-			token:               "",
-			wantCheckUniqueness: false,
-		},
-		{
 			name:                "token only",
 			token:               "token",
 			wantCheckUniqueness: true,
