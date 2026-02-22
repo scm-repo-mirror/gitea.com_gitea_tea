@@ -26,7 +26,7 @@ jobs:
         id: sdk_version
         run: echo "version=$(go list -f '{{.Version}}' -m code.gitea.io/sdk/gitea)" >> "$GITHUB_OUTPUT"
       - name: goreleaser
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@v7
         with:
             distribution: goreleaser-pro
             version: "~> v1"
