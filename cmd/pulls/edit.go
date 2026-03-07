@@ -6,14 +6,14 @@ package pulls
 import (
 	stdctx "context"
 	"fmt"
+	"io"
+	"os"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
 	"code.gitea.io/tea/modules/print"
 	"code.gitea.io/tea/modules/utils"
-	"io"
-	"os"
 
 	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
