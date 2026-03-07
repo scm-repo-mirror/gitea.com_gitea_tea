@@ -201,7 +201,7 @@ Create an issue on repository
 
 **--deadline, -D**="": Deadline timestamp to assign
 
-**--description, -d**="": 
+**--description, -d**="": Edit issue/pull description (markdown). Read from stdin when piped; empty opens editor/unsets.
 
 **--labels, -L**="": Comma-separated list of labels to assign
 
@@ -215,7 +215,7 @@ Create an issue on repository
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-**--title, -t**="": 
+**--title, -t**="": Edit issue/pull title (use empty string to unset when editing)
 
 ### edit, e
 
@@ -227,7 +227,7 @@ Edit one or more issues
 
 **--deadline, -D**="": Deadline timestamp to assign
 
-**--description, -d**="": 
+**--description, -d**="": Edit issue/pull description (markdown). Read from stdin when piped; empty opens editor/unsets.
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
@@ -241,7 +241,7 @@ Edit one or more issues
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-**--title, -t**="": 
+**--title, -t**="": Edit issue/pull title (use empty string to unset when editing)
 
 ### reopen, open
 
@@ -355,7 +355,7 @@ Create a pull-request
 
 **--deadline, -D**="": Deadline timestamp to assign
 
-**--description, -d**="": 
+**--description, -d**="": Edit issue/pull description (markdown). Read from stdin when piped; empty opens editor/unsets.
 
 **--head**="": Branch name of the PR source (default is current one). To specify a different head repo, use <user>:<branch>
 
@@ -371,7 +371,7 @@ Create a pull-request
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-**--title, -t**="": 
+**--title, -t**="": Edit issue/pull title (use empty string to unset when editing)
 
 **--topic**="": Topic name for agit flow pull request
 
@@ -452,6 +452,32 @@ Merge a pull request
 **--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: "merge")
 
 **--title, -t**="": Merge commit title
+
+### edit, e
+
+Edit one or more pull requests
+
+**--add-assignees, -a**="": Comma-separated list of usernames to assign
+
+**--add-labels, -L**="": Comma-separated list of labels to assign. Takes precedence over --remove-labels
+
+**--deadline, -D**="": Deadline timestamp to assign
+
+**--description, -d**="": Edit issue/pull description (markdown). Read from stdin when piped; empty opens editor/unsets.
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--milestone, -m**="": Milestone to assign
+
+**--referenced-version, -v**="": commit-hash or tag name to assign
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--remove-labels**="": Comma-separated list of labels to remove
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+**--title, -t**="": Edit issue/pull title (use empty string to unset when editing)
 
 ## labels, label
 
