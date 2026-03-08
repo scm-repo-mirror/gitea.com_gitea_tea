@@ -89,6 +89,7 @@ var CmdPulls = cli.Command{
 		&pulls.CmdPullsClose,
 		&pulls.CmdPullsReopen,
 		&pulls.CmdPullsReview,
+		&pulls.CmdPullsReviews,
 		&pulls.CmdPullsApprove,
 		&pulls.CmdPullsReject,
 		&pulls.CmdPullsMerge,
