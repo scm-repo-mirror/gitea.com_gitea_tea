@@ -9,9 +9,11 @@ import (
 	"charm.land/lipgloss/v2/compat"
 )
 
-type myTheme struct{}
+// MyTheme implements the Theme interface for huh v2
+type MyTheme struct{}
 
-func (t myTheme) Theme(isDark bool) *huh.Styles {
+// Theme composes a custom theme for huh as defined by the huh v2 Theme interface
+func (t MyTheme) Theme(isDark bool) *huh.Styles {
 	theme := huh.ThemeCharm(isDark)
 
 	title := compat.AdaptiveColor{Light: lipgloss.Color("#02BA84"), Dark: lipgloss.Color("#02BF87")}
@@ -20,7 +22,8 @@ func (t myTheme) Theme(isDark bool) *huh.Styles {
 	return theme
 }
 
-func GetTheme() myTheme {
-	var t myTheme
+// GetTheme returns an object that implements the huh v2 Theme interface
+func GetTheme() MyTheme {
+	var t MyTheme
 	return t
 }
