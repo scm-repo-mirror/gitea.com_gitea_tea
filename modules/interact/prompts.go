@@ -9,9 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"charm.land/huh/v2"
 	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
+
+	"charm.land/huh/v2"
 )
 
 // PromptPassword asks for a password and blocks until input was made.
