@@ -16,13 +16,13 @@ import (
 	"strings"
 	"time"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/debug"
 	"code.gitea.io/tea/modules/httputil"
 	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
 
 	"charm.land/huh/v2"
-	"code.gitea.io/sdk/gitea"
 	"golang.org/x/oauth2"
 )
 

@@ -10,6 +10,7 @@ import (
 	"io"
 	"strings"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/context"
@@ -19,7 +20,6 @@ import (
 	"code.gitea.io/tea/modules/utils"
 
 	"charm.land/huh/v2"
-	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
 
