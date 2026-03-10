@@ -8,13 +8,12 @@ import (
 	"os"
 	"strconv"
 
+	"charm.land/huh/v2"
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/task"
 	"code.gitea.io/tea/modules/theme"
-
-	"charm.land/huh/v2"
-	"code.gitea.io/sdk/gitea"
 )
 
 var reviewStates = map[string]gitea.ReviewStateType{
