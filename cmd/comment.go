@@ -18,8 +18,8 @@ import (
 	"code.gitea.io/tea/modules/theme"
 	"code.gitea.io/tea/modules/utils"
 
-	"code.gitea.io/sdk/gitea"
 	"charm.land/huh/v2"
+	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
 

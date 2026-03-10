@@ -13,8 +13,8 @@ import (
 	"code.gitea.io/tea/modules/task"
 	"code.gitea.io/tea/modules/theme"
 
-	"code.gitea.io/sdk/gitea"
 	"charm.land/huh/v2"
+	"code.gitea.io/sdk/gitea"
 )
 
 var reviewStates = map[string]gitea.ReviewStateType{
