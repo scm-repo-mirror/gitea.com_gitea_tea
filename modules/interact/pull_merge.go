@@ -7,13 +7,13 @@ import (
 	"fmt"
 	"strings"
 
+	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/task"
 	"code.gitea.io/tea/modules/utils"
 
-	"code.gitea.io/sdk/gitea"
-	"github.com/charmbracelet/huh"
+	"charm.land/huh/v2"
 )
 
 // MergePull interactively creates a PR

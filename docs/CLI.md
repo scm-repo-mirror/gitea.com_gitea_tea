@@ -1007,6 +1007,8 @@ Show repository details
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
+**--owner, -O**="": List repos of a specific owner (org or user)
+
 **--page, -p**="": specify page (default: 1)
 
 **--starred, -s**: List your starred repos instead
@@ -1028,6 +1030,8 @@ List repositories you have access to
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--owner, -O**="": List repos of a specific owner (org or user)
 
 **--page, -p**="": specify page (default: 1)
 
@@ -1198,6 +1202,32 @@ Delete an existing repository
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
 **--owner, -O**="": owner of the repo
+
+### edit, e
+
+Edit repository properties
+
+**--archived**="": Set archived [true/false]
+
+**--default-branch**="": Set default branch
+
+**--description, --desc**="": New description of the repository
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--name**="": New name of the repository
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--private**="": Set private [true/false]
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+**--template**="": Set template [true/false]
+
+**--website**="": New website URL of the repository
 
 ## branches, branch, b
 
@@ -1818,6 +1848,8 @@ List Users
 Make an authenticated API request
 
 **--Field, -F**="": Add a typed field to the request body (key=value, @file, or @- for stdin)
+
+**--data, -d**="": Raw JSON request body (use @file to read from file, @- for stdin)
 
 **--field, -f**="": Add a string field to the request body (key=value)
 
