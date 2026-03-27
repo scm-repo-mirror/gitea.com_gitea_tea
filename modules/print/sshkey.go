@@ -12,7 +12,7 @@ import (
 // SSHKeysList prints a table of SSH public keys
 func SSHKeysList(keys []*gitea.PublicKey, output string) {
 	if len(keys) == 0 {
-		fmt.Println("No SSH keys found")
+		fmt.Printf("No SSH keys found\n")
 		return
 	}
 

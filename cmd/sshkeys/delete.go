@@ -11,7 +11,6 @@ import (
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
-	"charm.land/huh/v2"
 	"github.com/urfave/cli/v3"
 )
 
@@ -25,9 +24,9 @@ var CmdSSHKeyDelete = cli.Command{
 	Action:      RunSSHKeyDelete,
 	Flags: append([]cli.Flag{
 		&cli.BoolFlag{
-			Name:    "force",
+			Name:    "confirm",
 			Aliases: []string{"y"},
-			Usage:   "Skip confirmation prompt",
+			Usage:   "Confirm deletion (required)",
 		},
 	}, flags.LoginOutputFlags...),
 }
@@ -55,15 +54,12 @@ func RunSSHKeyDelete(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	if !ctx.Bool("force") {
-		var confirmed bool
-		if err = huh.NewConfirm().
-			Title(fmt.Sprintf("Delete SSH key '%s' (id: %d, fingerprint: %s)?", key.Title, key.ID, key.Fingerprint)).
-			Value(&confirmed).
-			Run(); err != nil {
-			return err
-		}
-		if !confirmed {
+	if !ctx.Bool("confirm") {
+		fmt.Printf("Are you sure you want to delete SSH key '%s' (id: %d)? [y/N] ", key.Title, keyID)
+		var response string
+		fmt.Scanln(&response)
+		if response != "y" && response != "Y" && response != "yes" {
+			fmt.Println("Deletion canceled.")
 			return nil
 		}
 	}
@@ -72,6 +68,6 @@ func RunSSHKeyDelete(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	fmt.Printf("SSH key '%s' (id: %d) deleted successfully.\n", key.Title, keyID)
+	fmt.Printf("SSH key '%s' deleted successfully\n", key.Title)
 	return nil
 }

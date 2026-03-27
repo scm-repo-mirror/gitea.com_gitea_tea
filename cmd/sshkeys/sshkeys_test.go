@@ -12,9 +12,9 @@ import (
 	"os"
 	"strconv"
 	"testing"
+	"time"
 
 	"code.gitea.io/sdk/gitea"
-	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/task"
 
 	"github.com/stretchr/testify/assert"
@@ -30,49 +30,31 @@ func setupTestLogin(t *testing.T) string {
 		t.Skip("GITEA_TEA_TEST_URL is not set, skipping integration test")
 	}
 
-	token := os.Getenv("GITEA_TEA_TEST_TOKEN")
 	user := os.Getenv("GITEA_TEA_TEST_USERNAME")
 	pass := os.Getenv("GITEA_TEA_TEST_PASSWORD")
+	token := os.Getenv("GITEA_TEA_TEST_TOKEN")
 
 	err := task.CreateLogin("test-sshkeys", token, user, pass, "", "", "", giteaURL, "", "", true, false, false, false)
-	if err != nil {
-		// Acceptable: login name or token already registered — find the existing one.
-		if err.Error() == "login name 'test-sshkeys' has already been used" {
-			return "test-sshkeys"
-		}
-		// Token already registered under a different login name — use that login.
-		if existing := config.GetLoginByToken(token); existing != nil {
-			return existing.Name
-		}
+	if err != nil && err.Error() != "login name 'test-sshkeys' has already been used" {
 		t.Fatal(err)
 	}
 	return "test-sshkeys"
 }
 
-// newTestClient returns a Gitea SDK client using token auth if GITEA_TEA_TEST_TOKEN
-// is set, otherwise falls back to basic auth.
 func newTestClient(t *testing.T) *gitea.Client {
 	t.Helper()
 	giteaURL := os.Getenv("GITEA_TEA_TEST_URL")
-	token := os.Getenv("GITEA_TEA_TEST_TOKEN")
 	user := os.Getenv("GITEA_TEA_TEST_USERNAME")
 	pass := os.Getenv("GITEA_TEA_TEST_PASSWORD")
 
-	var opts []gitea.ClientOption
-	if token != "" {
-		opts = append(opts, gitea.SetToken(token))
-	} else {
-		opts = append(opts, gitea.SetBasicAuth(user, pass))
-	}
-
-	client, err := gitea.NewClient(giteaURL, opts...)
+	client, err := gitea.NewClient(giteaURL, gitea.SetBasicAuth(user, pass))
 	require.NoError(t, err)
 	return client
 }
 
-// generateTestPublicKey creates a fresh ed25519 keypair and returns the SSH
-// authorized_keys format public key string and a temp file path containing it.
-func generateTestPublicKey(t *testing.T) (string, string) {
+// generateTestPublicKey creates a fresh ed25519 keypair and returns a temp
+// file path containing the public key in authorized_keys format.
+func generateTestPublicKey(t *testing.T) string {
 	t.Helper()
 
 	_, priv, err := ed25519.GenerateKey(rand.Reader)
@@ -89,7 +71,7 @@ func generateTestPublicKey(t *testing.T) (string, string) {
 	require.NoError(t, err)
 	require.NoError(t, f.Close())
 
-	return pubKeyStr, f.Name()
+	return f.Name()
 }
 
 func sshKeysCmd() *cli.Command {
@@ -105,21 +87,21 @@ func sshKeysCmd() *cli.Command {
 
 func TestSSHKeyAddAndDelete(t *testing.T) {
 	loginName := setupTestLogin(t)
-	_, pubKeyFile := generateTestPublicKey(t)
+	pubKeyFile := generateTestPublicKey(t)
+	keyTitle := fmt.Sprintf("tea-test-%d", time.Now().Unix())
 
 	cmd := sshKeysCmd()
+	client := newTestClient(t)
 
 	// Add the key
 	err := cmd.Run(context.Background(), []string{
 		"ssh-keys", "add", pubKeyFile,
-		"--title", "tea-integration-test",
+		"--title", keyTitle,
 		"--login", loginName,
 	})
-	assert.NoError(t, err)
+	require.NoError(t, err)
 
-	// Verify via SDK that the key was registered
-	client := newTestClient(t)
-
+	// Find the added key via SDK
 	keys, _, err := client.ListMyPublicKeys(gitea.ListPublicKeysOptions{
 		ListOptions: gitea.ListOptions{Page: -1},
 	})
@@ -127,17 +109,22 @@ func TestSSHKeyAddAndDelete(t *testing.T) {
 
 	var addedKey *gitea.PublicKey
 	for _, k := range keys {
-		if k.Title == "tea-integration-test" {
+		if k.Title == keyTitle {
 			addedKey = k
 			break
 		}
 	}
 	require.NotNil(t, addedKey, "added key not found in key list")
 
-	// Delete the key using --force to skip the interactive prompt
+	// Ensure cleanup even if assertions below fail
+	t.Cleanup(func() {
+		client.DeletePublicKey(addedKey.ID) //nolint:errcheck
+	})
+
+	// Delete the key using --confirm/-y to skip the interactive prompt
 	err = cmd.Run(context.Background(), []string{
 		"ssh-keys", "delete", strconv.FormatInt(addedKey.ID, 10),
-		"--force",
+		"--confirm",
 		"--login", loginName,
 	})
 	assert.NoError(t, err)
