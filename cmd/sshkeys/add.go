@@ -13,6 +13,7 @@ import (
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
+
 	"github.com/urfave/cli/v3"
 )
 
@@ -39,7 +40,10 @@ var CmdSSHKeyAdd = cli.Command{
 
 // RunSSHKeyAdd reads a public key file and registers it with the Gitea instance
 func RunSSHKeyAdd(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 
 	if ctx.Args().Len() < 1 {
 		return fmt.Errorf("key file path is required")

@@ -10,10 +10,10 @@ import (
 )
 
 // SSHKeysList prints a table of SSH public keys
-func SSHKeysList(keys []*gitea.PublicKey, output string) {
+func SSHKeysList(keys []*gitea.PublicKey, output string) error {
 	if len(keys) == 0 {
 		fmt.Printf("No SSH keys found\n")
-		return
+		return nil
 	}
 
 	t := tableWithHeader(
@@ -40,5 +40,5 @@ func SSHKeysList(keys []*gitea.PublicKey, output string) {
 		)
 	}
 
-	t.print(output)
+	return t.print(output)
 }
