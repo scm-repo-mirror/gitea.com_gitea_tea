@@ -32,13 +32,12 @@ func setupTestLogin(t *testing.T) string {
 
 	user := os.Getenv("GITEA_TEA_TEST_USERNAME")
 	pass := os.Getenv("GITEA_TEA_TEST_PASSWORD")
-	token := os.Getenv("GITEA_TEA_TEST_TOKEN")
 
-	err := task.CreateLogin("test-sshkeys", token, user, pass, "", "", "", giteaURL, "", "", true, false, false, false)
-	if err != nil && err.Error() != "login name 'test-sshkeys' has already been used" {
+	err := task.CreateLogin("test", "", user, pass, "", "", "", giteaURL, "", "", true, false, false, false)
+	if err != nil && err.Error() != "login name 'test' has already been used" {
 		t.Fatal(err)
 	}
-	return "test-sshkeys"
+	return "test"
 }
 
 func newTestClient(t *testing.T) *gitea.Client {
