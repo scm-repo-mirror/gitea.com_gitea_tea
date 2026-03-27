@@ -12,6 +12,8 @@ linters:
     - misspell
     - ineffassign
     - unused
+    - errcheck
+    - staticcheck
 
   settings:
     revive:
@@ -41,5 +43,6 @@ linters:
         - destory
 
 issues:
+  new: true
   max-issues-per-linter: 0
   max-same-issues: 0
