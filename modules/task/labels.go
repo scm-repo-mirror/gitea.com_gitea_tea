@@ -4,6 +4,8 @@
 package task
 
 import (
+	"fmt"
+
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/utils"
 )
@@ -23,4 +25,48 @@ func ResolveLabelNames(client *gitea.Client, owner, repo string, labelNames []st
 		}
 	}
 	return labelIDs, nil
+}
+
+// ResolveLabelOpts resolves label names to IssueLabelsOption. Returns nil if names is empty.
+func ResolveLabelOpts(client *gitea.Client, owner, repo string, names []string) (*gitea.IssueLabelsOption, error) {
+	if len(names) == 0 {
+		return nil, nil
+	}
+	ids, err := ResolveLabelNames(client, owner, repo, names)
+	if err != nil {
+		return nil, err
+	}
+	return &gitea.IssueLabelsOption{Labels: ids}, nil
+}
+
+// ApplyLabelChanges adds and removes labels on an issue or pull request.
+func ApplyLabelChanges(client *gitea.Client, owner, repo string, index int64, add, rm *gitea.IssueLabelsOption) error {
+	if rm != nil {
+		// NOTE: as of 1.17, there is no API to remove multiple labels at once.
+		for _, id := range rm.Labels {
+			_, err := client.DeleteIssueLabel(owner, repo, index, id)
+			if err != nil {
+				return fmt.Errorf("could not remove labels: %s", err)
+			}
+		}
+	}
+	if add != nil {
+		_, _, err := client.AddIssueLabels(owner, repo, index, *add)
+		if err != nil {
+			return fmt.Errorf("could not add labels: %s", err)
+		}
+	}
+	return nil
+}
+
+// ResolveMilestoneID resolves a milestone name to its ID. Returns 0 for empty name.
+func ResolveMilestoneID(client *gitea.Client, owner, repo, name string) (int64, error) {
+	if name == "" {
+		return 0, nil
+	}
+	ms, _, err := client.GetMilestoneByName(owner, repo, name)
+	if err != nil {
+		return 0, fmt.Errorf("Milestone '%s' not found", name)
+	}
+	return ms.ID, nil
 }
