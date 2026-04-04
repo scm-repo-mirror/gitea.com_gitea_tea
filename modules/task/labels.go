@@ -66,7 +66,7 @@ func ResolveMilestoneID(client *gitea.Client, owner, repo, name string) (int64, 
 	}
 	ms, _, err := client.GetMilestoneByName(owner, repo, name)
 	if err != nil {
-		return 0, fmt.Errorf("Milestone '%s' not found", name)
+		return 0, fmt.Errorf("could not resolve milestone '%s': %w", name, err)
 	}
 	return ms.ID, nil
 }
