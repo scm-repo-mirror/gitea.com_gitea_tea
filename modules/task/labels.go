@@ -59,6 +59,27 @@ func ApplyLabelChanges(client *gitea.Client, owner, repo string, index int64, ad
 	return nil
 }
 
+// ApplyReviewerChanges adds and removes reviewers on a pull request.
+func ApplyReviewerChanges(client *gitea.Client, owner, repo string, index int64, add, rm []string) error {
+	if len(rm) != 0 {
+		_, err := client.DeleteReviewRequests(owner, repo, index, gitea.PullReviewRequestOptions{
+			Reviewers: rm,
+		})
+		if err != nil {
+			return fmt.Errorf("could not remove reviewers: %w", err)
+		}
+	}
+	if len(add) != 0 {
+		_, err := client.CreateReviewRequests(owner, repo, index, gitea.PullReviewRequestOptions{
+			Reviewers: add,
+		})
+		if err != nil {
+			return fmt.Errorf("could not add reviewers: %w", err)
+		}
+	}
+	return nil
+}
+
 // ResolveMilestoneID resolves a milestone name to its ID. Returns 0 for empty name.
 func ResolveMilestoneID(client *gitea.Client, owner, repo, name string) (int64, error) {
 	if name == "" {

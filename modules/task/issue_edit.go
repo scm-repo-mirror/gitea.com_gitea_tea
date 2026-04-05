@@ -13,15 +13,17 @@ import (
 
 // EditIssueOption wraps around gitea.EditIssueOption which has bad & incosistent semantics.
 type EditIssueOption struct {
-	Index        int64
-	Title        *string
-	Body         *string
-	Ref          *string
-	Milestone    *string
-	Deadline     *time.Time
-	AddLabels    []string
-	RemoveLabels []string
-	AddAssignees []string
+	Index           int64
+	Title           *string
+	Body            *string
+	Ref             *string
+	Milestone       *string
+	Deadline        *time.Time
+	AddLabels       []string
+	RemoveLabels    []string
+	AddAssignees    []string
+	AddReviewers    []string
+	RemoveReviewers []string
 	// RemoveAssignees []string // NOTE: with the current go-sdk, clearing assignees is not possible.
 }
 

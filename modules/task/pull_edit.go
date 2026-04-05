@@ -59,6 +59,10 @@ func EditPull(ctx *context.TeaContext, client *gitea.Client, opts EditIssueOptio
 		return nil, err
 	}
 
+	if err := ApplyReviewerChanges(client, ctx.Owner, ctx.Repo, opts.Index, opts.AddReviewers, opts.RemoveReviewers); err != nil {
+		return nil, err
+	}
+
 	var pr *gitea.PullRequest
 	if prOptsDirty {
 		pr, _, err = client.EditPullRequest(ctx.Owner, ctx.Repo, opts.Index, prOpts)

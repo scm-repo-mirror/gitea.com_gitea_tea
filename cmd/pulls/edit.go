@@ -6,6 +6,7 @@ package pulls
 import (
 	stdctx "context"
 	"fmt"
+	"strings"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
@@ -26,7 +27,17 @@ var CmdPullsEdit = cli.Command{
 use an empty string (eg. --milestone "").`,
 	ArgsUsage: "<idx> [<idx>...]",
 	Action:    runPullsEdit,
-	Flags:     flags.IssuePREditFlags,
+	Flags: append(flags.IssuePREditFlags,
+		&cli.StringFlag{
+			Name:    "add-reviewers",
+			Aliases: []string{"r"},
+			Usage:   "Comma-separated list of usernames to request review from",
+		},
+		&cli.StringFlag{
+			Name:  "remove-reviewers",
+			Usage: "Comma-separated list of usernames to remove from reviewers",
+		},
+	),
 }
 
 func runPullsEdit(_ stdctx.Context, cmd *cli.Command) error {
@@ -45,6 +56,13 @@ func runPullsEdit(_ stdctx.Context, cmd *cli.Command) error {
 	opts, err := flags.GetIssuePREditFlags(ctx)
 	if err != nil {
 		return err
+	}
+
+	if cmd.IsSet("add-reviewers") {
+		opts.AddReviewers = strings.Split(cmd.String("add-reviewers"), ",")
+	}
+	if cmd.IsSet("remove-reviewers") {
+		opts.RemoveReviewers = strings.Split(cmd.String("remove-reviewers"), ",")
 	}
 
 	indices, err := utils.ArgsToIndices(ctx.Args().Slice())
