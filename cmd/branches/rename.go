@@ -4,15 +4,13 @@
 package branches
 
 import (
-	"bytes"
 	stdctx "context"
-	"encoding/json"
 	"fmt"
 
 	"code.gitea.io/tea/cmd/flags"
-	"code.gitea.io/tea/modules/api"
 	"code.gitea.io/tea/modules/context"
 
+	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
 
@@ -36,8 +34,13 @@ var CmdBranchesRename = cli.Command{
 
 // RunBranchesRename function to rename a branch
 func RunBranchesRename(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
-	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Ensure(context.CtxRequirement{RemoteRepo: true}); err != nil {
+		return err
+	}
 
 	if err := ValidateRenameArgs(ctx.Args().Slice()); err != nil {
 		return err
@@ -51,22 +54,14 @@ func RunBranchesRename(_ stdctx.Context, cmd *cli.Command) error {
 		owner = ctx.String("owner")
 	}
 
-	client := api.NewClient(ctx.Login)
-	endpoint := fmt.Sprintf("/repos/%s/%s/branches/%s", owner, ctx.Repo, oldBranchName)
-
-	body, err := json.Marshal(map[string]string{"name": newBranchName})
-	if err != nil {
-		return fmt.Errorf("failed to marshal request body: %w", err)
-	}
-
-	resp, err := client.Do("PATCH", endpoint, bytes.NewReader(body), nil)
+	successful, _, err := ctx.Login.Client().RenameRepoBranch(owner, ctx.Repo, oldBranchName, gitea.RenameRepoBranchOption{
+		Name: newBranchName,
+	})
 	if err != nil {
 		return fmt.Errorf("failed to rename branch: %w", err)
 	}
-	defer resp.Body.Close()
-
-	if resp.StatusCode != 204 {
-		return fmt.Errorf("failed to rename branch: got status %d", resp.StatusCode)
+	if !successful {
+		return fmt.Errorf("failed to rename branch")
 	}
 
 	fmt.Printf("Successfully renamed branch '%s' to '%s'\n", oldBranchName, newBranchName)
