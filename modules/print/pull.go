@@ -43,14 +43,14 @@ func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *g
 	out += formatReviews(pr, reviews)
 
 	if ciStatus != nil {
-		var summary, errors string
-		for _, s := range ciStatus.Statuses {
-			summary += ciStatusSymbols[s.State]
-			if s.State != gitea.StatusSuccess {
-				errors += fmt.Sprintf("  - [**%s**:\t%s](%s)\n", s.Context, s.Description, s.TargetURL)
+		summary := formatCIStatus(ciStatus, false)
+		if summary != "" {
+			var errors string
+			for _, s := range ciStatus.Statuses {
+				if s.State != gitea.StatusSuccess {
+					errors += fmt.Sprintf("  - [**%s**:\t%s](%s)\n", s.Context, s.Description, s.TargetURL)
+				}
 			}
-		}
-		if len(ciStatus.Statuses) != 0 {
 			out += fmt.Sprintf("- CI: %s\n%s", summary, errors)
 		}
 	}
@@ -87,6 +87,20 @@ func formatPRState(pr *gitea.PullRequest) string {
 		return "merged"
 	}
 	return string(pr.State)
+}
+
+func formatCIStatus(ci *gitea.CombinedStatus, machineReadable bool) string {
+	if ci == nil || len(ci.Statuses) == 0 {
+		return ""
+	}
+	if machineReadable {
+		return string(ci.State)
+	}
+	var summary string
+	for _, s := range ci.Statuses {
+		summary += ciStatusSymbols[s.State]
+	}
+	return summary
 }
 
 func formatReviews(pr *gitea.PullRequest, reviews []*gitea.PullReview) string {
@@ -138,8 +152,8 @@ func formatReviews(pr *gitea.PullRequest, reviews []*gitea.PullReview) string {
 }
 
 // PullsList prints a listing of pulls
-func PullsList(prs []*gitea.PullRequest, output string, fields []string) error {
-	return printPulls(prs, output, fields)
+func PullsList(prs []*gitea.PullRequest, output string, fields []string, ciStatuses map[int64]*gitea.CombinedStatus) error {
+	return printPulls(prs, output, fields, ciStatuses)
 }
 
 // PullFields are all available fields to print with PullsList()
@@ -168,9 +182,10 @@ var PullFields = []string{
 	"milestone",
 	"labels",
 	"comments",
+	"ci",
 }
 
-func printPulls(pulls []*gitea.PullRequest, output string, fields []string) error {
+func printPulls(pulls []*gitea.PullRequest, output string, fields []string, ciStatuses map[int64]*gitea.CombinedStatus) error {
 	labelMap := map[int64]string{}
 	printables := make([]printable, len(pulls))
 	machineReadable := isMachineReadable(output)
@@ -183,7 +198,7 @@ func printPulls(pulls []*gitea.PullRequest, output string, fields []string) erro
 			}
 		}
 		// store items with printable interface
-		printables[i] = &printablePull{x, &labelMap}
+		printables[i] = &printablePull{x, &labelMap, &ciStatuses}
 	}
 
 	t := tableFromItems(fields, printables, machineReadable)
@@ -193,6 +208,7 @@ func printPulls(pulls []*gitea.PullRequest, output string, fields []string) erro
 type printablePull struct {
 	*gitea.PullRequest
 	formattedLabels *map[int64]string
+	ciStatuses      *map[int64]*gitea.CombinedStatus
 }
 
 func (x printablePull) FormatField(field string, machineReadable bool) string {
@@ -252,6 +268,13 @@ func (x printablePull) FormatField(field string, machineReadable bool) string {
 		return x.DiffURL
 	case "patch":
 		return x.PatchURL
+	case "ci":
+		if x.ciStatuses != nil {
+			if ci, ok := (*x.ciStatuses)[x.Index]; ok {
+				return formatCIStatus(ci, machineReadable)
+			}
+		}
+		return ""
 	}
 	return ""
 }
