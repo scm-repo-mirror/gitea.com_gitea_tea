@@ -59,8 +59,9 @@ func RunPullsList(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	ciStatuses := map[int64]*gitea.CombinedStatus{}
+	var ciStatuses map[int64]*gitea.CombinedStatus
 	if slices.Contains(fields, "ci") {
+		ciStatuses = map[int64]*gitea.CombinedStatus{}
 		for _, pr := range prs {
 			if pr.Head == nil || pr.Head.Sha == "" {
 				continue

@@ -12,7 +12,7 @@ import (
 
 var ciStatusSymbols = map[gitea.StatusState]string{
 	gitea.StatusSuccess: "✓ ",
-	gitea.StatusPending: "⏳",
+	gitea.StatusPending: "⏳ ",
 	gitea.StatusWarning: "⚠ ",
 	gitea.StatusError:   "✘ ",
 	gitea.StatusFailure: "❌ ",
@@ -46,11 +46,15 @@ func PullDetails(pr *gitea.PullRequest, reviews []*gitea.PullReview, ciStatus *g
 		out += "- CI:\n"
 		for _, s := range ciStatus.Statuses {
 			symbol := ciStatusSymbols[s.State]
-			if s.Description != "" {
-				out += fmt.Sprintf("  - %s**%s**: %s\n", symbol, s.Context, s.Description)
+			if s.TargetURL != "" {
+				out += fmt.Sprintf("  - %s[**%s**](%s)", symbol, s.Context, s.TargetURL)
 			} else {
-				out += fmt.Sprintf("  - %s**%s**\n", symbol, s.Context)
+				out += fmt.Sprintf("  - %s**%s**", symbol, s.Context)
 			}
+			if s.Description != "" {
+				out += fmt.Sprintf(": %s", s.Description)
+			}
+			out += "\n"
 		}
 	}
 
