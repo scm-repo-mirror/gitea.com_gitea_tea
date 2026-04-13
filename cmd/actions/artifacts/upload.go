@@ -138,7 +138,7 @@ func uploadArtifact(name, file, mime string) error {
 		return err
 	}
 
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusCreated {
 		return errors.New("failed to upload artifact")
 	}
 
