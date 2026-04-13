@@ -28,7 +28,7 @@ func toProtoJSON(m any) io.Reader {
 	return &buf
 }
 
-func ParseScp(token string) (string, string, error) {
+func parseScp(token string) (string, string, error) {
 	parsedToken, _, err := jwt.NewParser().ParseUnverified(token, jwt.MapClaims{})
 	if err != nil {
 		return "", "", err
@@ -36,16 +36,15 @@ func ParseScp(token string) (string, string, error) {
 	c, ok := parsedToken.Claims.(jwt.MapClaims)
 	if !ok {
 		return "", "", fmt.Errorf("invalid token")
-	} else {
-		scps := strings.Split((c)["scp"].(string), ",")
-		for _, scp := range scps {
-			if strings.HasPrefix(scp, "Actions.Results:") {
-				sxp := strings.Split(scp, ":")
-				return sxp[1], sxp[2], nil
-			}
-		}
-		return "", "", fmt.Errorf("invalid scp")
 	}
+	scps := strings.Split((c)["scp"].(string), ",")
+	for _, scp := range scps {
+		if strings.HasPrefix(scp, "Actions.Results:") {
+			sxp := strings.Split(scp, ":")
+			return sxp[1], sxp[2], nil
+		}
+	}
+	return "", "", fmt.Errorf("invalid scp")
 }
 
 // CmdArtifactUpload represents a sub command to artifacts
@@ -79,7 +78,7 @@ func uploadArtifact(name, file, mime string) error {
 	if !strings.HasSuffix(results, "/") {
 		results += "/"
 	}
-	runid, jobid, err := ParseScp(token)
+	runid, jobid, err := parseScp(token)
 	if err != nil {
 		return err
 	}
@@ -87,7 +86,7 @@ func uploadArtifact(name, file, mime string) error {
 	if mime != "application/zip" {
 		version = 7
 	}
-	req, err := http.NewRequest("POST", results+"twirp/github.actions.results.api.v1.ArtifactService/CreateArtifact", toProtoJSON(&CreateArtifactRequest{
+	req, err := http.NewRequest("POST", results+"twirp/github.actions.results.api.v1.ArtifactService/CreateArtifact", toProtoJSON(&createArtifactRequest{
 		Version:                 version,
 		Name:                    name,
 		WorkflowRunBackendId:    runid,
@@ -106,7 +105,7 @@ func uploadArtifact(name, file, mime string) error {
 	if resp.StatusCode != http.StatusOK {
 		return errors.New("failed to create upload artifact request")
 	}
-	var uploadResp CreateArtifactResponse
+	var uploadResp createArtifactResponse
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return err
@@ -146,7 +145,7 @@ func uploadArtifact(name, file, mime string) error {
 	sha := hash.Sum(nil)
 
 	// confirm artifact upload
-	req, err = http.NewRequest("POST", results+"twirp/github.actions.results.api.v1.ArtifactService/FinalizeArtifact", toProtoJSON(&FinalizeArtifactRequest{
+	req, err = http.NewRequest("POST", results+"twirp/github.actions.results.api.v1.ArtifactService/FinalizeArtifact", toProtoJSON(&finalizeArtifactRequest{
 		Name:                    "artifact",
 		Size:                    st.Size(),
 		Hash:                    "sha256:" + hex.EncodeToString(sha[:]),
@@ -165,7 +164,7 @@ func uploadArtifact(name, file, mime string) error {
 	if resp.StatusCode != http.StatusOK {
 		return errors.New("failed to finalize artifact")
 	}
-	var finalizeResp FinalizeArtifactResponse
+	var finalizeResp finalizeArtifactResponse
 	data, err = io.ReadAll(resp.Body)
 	if err != nil {
 		return err

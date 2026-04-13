@@ -88,11 +88,6 @@ func (r *mockRunner) fetchTask(t *testing.T, timeout ...time.Duration) *runnerv1
 	return task
 }
 
-func (r *mockRunner) fetchNoTask(t *testing.T, timeout ...time.Duration) {
-	task := r.tryFetchTask(t, timeout...)
-	require.Nil(t, task, "a task is fetched")
-}
-
 const defaultFetchTaskTimeout = 1 * time.Second
 
 func (r *mockRunner) tryFetchTask(t *testing.T, timeout ...time.Duration) *runnerv1.Task {
