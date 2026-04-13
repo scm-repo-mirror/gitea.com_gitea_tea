@@ -31,7 +31,7 @@ func TestArtifactUpload(t *testing.T) {
 	giteaUserPassword := os.Getenv("GITEA_TEA_TEST_PASSWORD")
 
 	err := task.CreateLogin("test", "", giteaUserName, giteaUserPassword, "", "", "", giteaURL, "", "", true, false, false, false)
-	if err != nil && err.Error() != "login name 'test' has already been used" {
+	if err != nil && err.Error() != "login name 'test' has already been used" && err.Error() != "login name 'test' already exists" {
 		t.Fatal(err)
 	}
 
