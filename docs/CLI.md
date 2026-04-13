@@ -1637,6 +1637,20 @@ Disable a workflow
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
+### artifacts, artifacts
+
+Manage repository artifacts
+
+#### upload, upload, u
+
+List repository workflows
+
+**--file**="": 
+
+**--mime**="":  (default: "application/zip")
+
+**--name**="":  (default: "artifact")
+
 ## webhooks, webhook, hooks, hook
 
 Manage webhooks
