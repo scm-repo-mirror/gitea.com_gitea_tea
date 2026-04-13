@@ -24,6 +24,7 @@ var CmdActions = cli.Command{
 		&actions.CmdActionsVariables,
 		&actions.CmdActionsRuns,
 		&actions.CmdActionsWorkflows,
+		&actions.CmdActionsArtifact,
 	},
 	Flags: []cli.Flag{
 		&cli.StringFlag{
