@@ -29,7 +29,7 @@ var CmdArtifactDownload = cli.Command{
 	},
 }
 
-// CmdArtifactDownload downloads actions artifacts
+// RunArtifactDownload downloads actions artifacts
 func RunArtifactDownload(ctx context.Context, cmd *cli.Command) error {
 	return downloadArtifact(cmd.String("name"), cmd.String("file"))
 }
