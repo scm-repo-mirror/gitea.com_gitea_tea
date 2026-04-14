@@ -16,7 +16,7 @@ import (
 	"github.com/urfave/cli/v3"
 )
 
-// CmdArtifactUpload represents a sub command to artifacts
+// CmdArtifactDownload represents a sub command to artifacts
 var CmdArtifactDownload = cli.Command{
 	Name:        "download",
 	Aliases:     []string{"d"},
@@ -29,7 +29,7 @@ var CmdArtifactDownload = cli.Command{
 	},
 }
 
-// RunArtifactUpload uploads actions artifacts
+// CmdArtifactDownload downloads actions artifacts
 func RunArtifactDownload(ctx context.Context, cmd *cli.Command) error {
 	return downloadArtifact(cmd.String("name"), cmd.String("file"))
 }
@@ -96,7 +96,7 @@ func downloadArtifact(name, file string) error {
 	}
 
 	if resp.StatusCode != http.StatusOK {
-		return errors.New("failed to downlaod artifact")
+		return errors.New("failed to download artifact")
 	}
 
 	io.Copy(f, io.TeeReader(resp.Body, hash))
