@@ -114,4 +114,14 @@ jobs:
 
 	err = artifacts.RunArtifactUpload(t.Context(), &cmd)
 	require.NoError(t, err)
+
+	cmd = artifacts.CmdArtifactDownload
+
+	p, err = filepath.Abs(filepath.Join(t.TempDir(), "artifact_test.go"))
+	require.NoError(t, err)
+
+	cmd.Set("file", p)
+
+	err = artifacts.RunArtifactDownload(t.Context(), &cmd)
+	require.NoError(t, err)
 }

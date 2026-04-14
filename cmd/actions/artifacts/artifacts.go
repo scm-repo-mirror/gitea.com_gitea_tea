@@ -26,6 +26,15 @@ type finalizeArtifactRequest struct {
 }
 
 type finalizeArtifactResponse struct {
-	Ok         bool  `json:"ok,omitempty"`
-	ArtifactId int64 `json:"artifact_id,omitempty"`
+	Ok bool `json:"ok,omitempty"`
+}
+
+type getSignedArtifactURLRequest struct {
+	WorkflowRunBackendId    string `json:"workflow_run_backend_id,omitempty"`
+	WorkflowJobRunBackendId string `json:"workflow_job_run_backend_id,omitempty"`
+	Name                    string `json:"name,omitempty"`
+}
+
+type getSignedArtifactURLResponse struct {
+	SignedUrl string `json:"signedUrl,omitempty"`
 }

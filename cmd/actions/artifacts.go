@@ -16,5 +16,6 @@ var CmdActionsArtifact = cli.Command{
 	Description: "List and manage repository action artifacts",
 	Commands: []*cli.Command{
 		&artifacts.CmdArtifactUpload,
+		&artifacts.CmdArtifactDownload,
 	},
 }

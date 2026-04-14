@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -51,8 +50,8 @@ func parseScp(token string) (string, string, error) {
 var CmdArtifactUpload = cli.Command{
 	Name:        "upload",
 	Aliases:     []string{"upload", "u"},
-	Usage:       "List repository workflows",
-	Description: "List workflows in the repository with their status",
+	Usage:       "Upload a single file as actions artifact",
+	Description: "Upload a single file as actions artifact in an actions step",
 	Action:      RunArtifactUpload,
 	Flags: []cli.Flag{
 		&cli.StringFlag{Name: "name", Value: "artifact"},
@@ -85,6 +84,8 @@ func uploadArtifact(name, file, mime string) error {
 	var version int32 = 4
 	if mime != "application/zip" {
 		version = 7
+	} else {
+		mime = ""
 	}
 	req, err := http.NewRequest("POST", results+"twirp/github.actions.results.api.v1.ArtifactService/CreateArtifact", toProtoJSON(&createArtifactRequest{
 		Version:                 version,
@@ -115,7 +116,7 @@ func uploadArtifact(name, file, mime string) error {
 		return err
 	}
 	// get upload url
-	url := uploadResp.SignedUploadUrl + "&comp=block&blockId=" + base64.RawURLEncoding.EncodeToString([]byte("main"))
+	url := uploadResp.SignedUploadUrl + "&comp=appendBlock"
 
 	// upload artifact chunk
 	hash := sha256.New()
