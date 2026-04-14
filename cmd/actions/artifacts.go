@@ -11,7 +11,7 @@ import (
 // CmdActionsArtifact represents the actions artifacts command
 var CmdActionsArtifact = cli.Command{
 	Name:        "artifacts",
-	Aliases:     []string{"artifacts"},
+	Aliases:     []string{"artifact"},
 	Usage:       "Manage repository artifacts",
 	Description: "List and manage repository action artifacts",
 	Commands: []*cli.Command{

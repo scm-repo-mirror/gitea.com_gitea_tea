@@ -19,9 +19,9 @@ import (
 // CmdArtifactUpload represents a sub command to artifacts
 var CmdArtifactDownload = cli.Command{
 	Name:        "download",
-	Aliases:     []string{"download", "d"},
-	Usage:       "Download a single artifact",
-	Description: "Download a single artifact by name and target file",
+	Aliases:     []string{"d"},
+	Usage:       "Download a single actions artifact",
+	Description: "Download a single actions artifact by name and target file in an  actions step",
 	Action:      RunArtifactUpload,
 	Flags: []cli.Flag{
 		&cli.StringFlag{Name: "name", Value: "artifact"},

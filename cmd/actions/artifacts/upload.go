@@ -49,7 +49,7 @@ func parseScp(token string) (string, string, error) {
 // CmdArtifactUpload represents a sub command to artifacts
 var CmdArtifactUpload = cli.Command{
 	Name:        "upload",
-	Aliases:     []string{"upload", "u"},
+	Aliases:     []string{"u"},
 	Usage:       "Upload a single file as actions artifact",
 	Description: "Upload a single file as actions artifact in an actions step",
 	Action:      RunArtifactUpload,

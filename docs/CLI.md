@@ -1637,17 +1637,25 @@ Disable a workflow
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-### artifacts, artifacts
+### artifacts, artifact
 
 Manage repository artifacts
 
-#### upload, upload, u
+#### upload, u
 
-List repository workflows
+Upload a single file as actions artifact
 
 **--file**="": 
 
 **--mime**="":  (default: "application/zip")
+
+**--name**="":  (default: "artifact")
+
+#### download, d
+
+Download a single actions artifact
+
+**--file**="": 
 
 **--name**="":  (default: "artifact")
 
