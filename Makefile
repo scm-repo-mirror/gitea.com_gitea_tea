@@ -97,12 +97,12 @@ docs-check:
 
 .PHONY: unit-test
 unit-test:
-	$(GO) test -tags='sqlite sqlite_unlock_notify' $(UNIT_PACKAGES)
+	$(GO) test $(UNIT_PACKAGES)
 
 .PHONY: integration-test
 integration-test:
 	@if [ -n "$(INTEGRATION_PACKAGES)" ]; then \
-		$(GO) test -tags='sqlite sqlite_unlock_notify' $(INTEGRATION_PACKAGES); \
+		$(GO) test $(INTEGRATION_PACKAGES); \
 	else \
 		echo "No integration test packages found"; \
 	fi
@@ -112,7 +112,7 @@ test: unit-test integration-test
 
 .PHONY: unit-test-coverage
 unit-test-coverage:
-	$(GO) test -tags='sqlite sqlite_unlock_notify' -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
+	$(GO) test -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
 
 .PHONY: tidy
 tidy:
