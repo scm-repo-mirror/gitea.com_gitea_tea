@@ -30,11 +30,10 @@ LDFLAGS := -X "code.gitea.io/tea/modules/version.Version=$(TEA_VERSION)" -X "cod
 # override to allow passing additional goflags via make CLI
 override GOFLAGS := $(GOFLAGS) -tags '$(TAGS)' -ldflags '$(LDFLAGS)'
 
-PACKAGES ?= $(shell $(GO) list ./...)
-UNIT_PACKAGES ?= $(shell $(GO) list ./... | grep -v '^code.gitea.io/tea/tests')
+PACKAGES ?= $(shell $(GO) list ./... | grep -v '^code.gitea.io/tea/tests')
+UNIT_PACKAGES ?= $(PACKAGES)
 INTEGRATION_PACKAGES ?= $(shell $(GO) list ./tests/... 2>/dev/null)
-UNIT_TEST_TAGS ?= sqlite sqlite_unlock_notify
-INTEGRATION_TEST_TAGS ?= $(UNIT_TEST_TAGS) testtools
+INTEGRATION_TEST_TAGS ?= testtools
 SOURCES ?= $(shell find . -name "*.go" -type f)
 
 # OS specific vars.
@@ -99,7 +98,7 @@ docs-check:
 
 .PHONY: unit-test
 unit-test:
-	$(GO) test -tags='$(UNIT_TEST_TAGS)' $(UNIT_PACKAGES)
+	$(GO) test $(UNIT_PACKAGES)
 
 .PHONY: integration-test
 integration-test:
@@ -114,7 +113,7 @@ test: unit-test integration-test
 
 .PHONY: unit-test-coverage
 unit-test-coverage:
-	$(GO) test -tags='$(UNIT_TEST_TAGS)' -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
+	$(GO) test -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
 
 .PHONY: tidy
 tidy:
