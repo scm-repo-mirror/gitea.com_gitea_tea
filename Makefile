@@ -33,6 +33,8 @@ override GOFLAGS := $(GOFLAGS) -tags '$(TAGS)' -ldflags '$(LDFLAGS)'
 PACKAGES ?= $(shell $(GO) list ./...)
 UNIT_PACKAGES ?= $(shell $(GO) list ./... | grep -v '^code.gitea.io/tea/tests')
 INTEGRATION_PACKAGES ?= $(shell $(GO) list ./tests/... 2>/dev/null)
+UNIT_TEST_TAGS ?= sqlite sqlite_unlock_notify
+INTEGRATION_TEST_TAGS ?= $(UNIT_TEST_TAGS) testtools
 SOURCES ?= $(shell find . -name "*.go" -type f)
 
 # OS specific vars.
@@ -97,12 +99,12 @@ docs-check:
 
 .PHONY: unit-test
 unit-test:
-	$(GO) test $(UNIT_PACKAGES)
+	$(GO) test -tags='$(UNIT_TEST_TAGS)' $(UNIT_PACKAGES)
 
 .PHONY: integration-test
 integration-test:
 	@if [ -n "$(INTEGRATION_PACKAGES)" ]; then \
-		$(GO) test $(INTEGRATION_PACKAGES); \
+		$(GO) test -tags='$(INTEGRATION_TEST_TAGS)' $(INTEGRATION_PACKAGES); \
 	else \
 		echo "No integration test packages found"; \
 	fi
@@ -112,7 +114,7 @@ test: unit-test integration-test
 
 .PHONY: unit-test-coverage
 unit-test-coverage:
-	$(GO) test -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
+	$(GO) test -tags='$(UNIT_TEST_TAGS)' -cover -coverprofile coverage.out $(UNIT_PACKAGES) && echo "\n==>\033[32m Ok\033[m\n" || exit 1
 
 .PHONY: tidy
 tidy:
