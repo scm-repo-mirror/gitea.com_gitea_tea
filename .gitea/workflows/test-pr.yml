@@ -35,7 +35,8 @@ jobs:
       - run: curl --noproxy "*" http://gitea:3000/api/v1/version # verify connection to instance
       - name: test and coverage
         run: |
-          make test
+          make unit-test
+          make integration-test
           make unit-test-coverage
     services:
       gitea:
