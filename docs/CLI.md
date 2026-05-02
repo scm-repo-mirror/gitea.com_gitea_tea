@@ -2035,7 +2035,7 @@ Create a new user
 
 **--admin**: Make the user an administrator
 
-**--email, -e**="": Email address for the new user
+**--email, -e**="": Email address for the new user (required)
 
 **--full-name**="": Full name for the new user
 
@@ -2059,9 +2059,9 @@ Create a new user
 
 **--restricted**: Make the user restricted
 
-**--username, -u**="": Username for the new user
+**--username, -u**="": Username for the new user (required)
 
-**--visibility**="": Visibility of the user profile (public, limited, private) (default: public)
+**--visibility**="": Visibility of the user profile (public, limited, private) (default: "public")
 
 #### edit, update, e, u
 
@@ -2134,6 +2134,10 @@ Delete a user
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## api
 
