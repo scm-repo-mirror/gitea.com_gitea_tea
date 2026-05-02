@@ -32,7 +32,10 @@ var CmdUserDelete = cli.Command{
 
 // RunUserDelete deletes a user
 func RunUserDelete(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 
 	if ctx.Args().Len() == 0 {
 		return fmt.Errorf("username is required")
@@ -59,7 +62,7 @@ func RunUserDelete(_ stdctx.Context, cmd *cli.Command) error {
 		var response string
 		fmt.Scanln(&response)
 		if !isConfirmationAccepted(response) {
-			fmt.Println("Deletion cancelled.")
+			fmt.Println("Deletion canceled.")
 			return nil
 		}
 	}

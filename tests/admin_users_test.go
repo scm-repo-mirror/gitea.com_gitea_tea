@@ -38,7 +38,6 @@ func newAdminCommand() *cli.Command {
 			&usersCmd,
 		},
 	}
-
 }
 
 func runAdminCommand(t *testing.T, args []string, stdin string) (string, error) {
@@ -321,6 +320,6 @@ func TestAdminUsersDeleteCancelsWithoutPositiveConfirmation(t *testing.T) {
 	output, err := runAdminCommand(t, []string{"admin", "users", "delete", "alice"}, "no\n")
 	require.NoError(t, err)
 
-	assert.Contains(t, output, "Deletion cancelled.")
+	assert.Contains(t, output, "Deletion canceled.")
 	assert.Equal(t, []string{"GET /api/v1/users/alice"}, requests)
 }

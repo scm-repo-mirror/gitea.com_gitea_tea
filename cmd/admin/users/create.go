@@ -84,7 +84,10 @@ var CmdUserCreate = cli.Command{
 
 // RunUserCreate creates a new user
 func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 
 	username := ctx.String("username")
 	password := ctx.String("password")

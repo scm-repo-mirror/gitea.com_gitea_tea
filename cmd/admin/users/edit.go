@@ -136,7 +136,10 @@ var CmdUserEdit = cli.Command{
 
 // RunUserEdit edits an existing user
 func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 
 	if ctx.Args().Len() == 0 {
 		return fmt.Errorf("username is required")
@@ -146,7 +149,7 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 	username := ctx.Args().First()
 
 	// Verify the user exists before attempting an update.
-	_, _, err := client.GetUserInfo(username)
+	_, _, err = client.GetUserInfo(username)
 	if err != nil {
 		return fmt.Errorf("failed to get user info: %w", err)
 	}
