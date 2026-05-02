@@ -10,7 +10,7 @@ import (
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
 
-	"github.com/charmbracelet/huh"
+	"charm.land/huh/v2"
 	"github.com/urfave/cli/v3"
 )
 
@@ -19,7 +19,7 @@ var CmdRepoRm = cli.Command{
 	Name:        "delete",
 	Aliases:     []string{"rm"},
 	Usage:       "Delete an existing repository",
-	Description: "Removes a repository from Create a repository from an existing repo",
+	Description: "Removes a repository from your Gitea instance",
 	ArgsUsage:   " ", // command does not accept arguments
 	Action:      runRepoDelete,
 	Flags: append([]cli.Flag{
@@ -46,7 +46,10 @@ var CmdRepoRm = cli.Command{
 }
 
 func runRepoDelete(_ stdctx.Context, cmd *cli.Command) error {
-	ctx := context.InitCommand(cmd)
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 
 	client := ctx.Login.Client()
 
@@ -76,7 +79,7 @@ func runRepoDelete(_ stdctx.Context, cmd *cli.Command) error {
 		}
 	}
 
-	_, err := client.DeleteRepo(owner, repoName)
+	_, err = client.DeleteRepo(owner, repoName)
 	if err != nil {
 		return err
 	}

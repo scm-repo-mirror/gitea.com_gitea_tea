@@ -5,7 +5,6 @@ package config
 
 import (
 	"fmt"
-	"log"
 	"os"
 	"path/filepath"
 	"sync"
@@ -40,12 +39,21 @@ type LocalConfig struct {
 
 var (
 	// config contain if loaded local tea config
-	config         LocalConfig
-	loadConfigOnce sync.Once
+	config                 LocalConfig
+	loadConfigOnce         sync.Once
+	configPathMu           sync.Mutex
+	configPathTestOverride string
 )
 
 // GetConfigPath return path to tea config file
 func GetConfigPath() string {
+	configPathMu.Lock()
+	override := configPathTestOverride
+	configPathMu.Unlock()
+	if override != "" {
+		return override
+	}
+
 	configFilePath, err := xdg.ConfigFile("tea/config.yml")
 
 	var exists bool
@@ -65,10 +73,18 @@ func GetConfigPath() string {
 	}
 
 	if err != nil {
-		log.Fatal("unable to get or create config file")
+		fmt.Fprintln(os.Stderr, "unable to get or create config file")
+		os.Exit(1)
 	}
 
 	return configFilePath
+}
+
+// SetConfigPathForTesting overrides the config path used by helpers in tests.
+func SetConfigPathForTesting(path string) {
+	configPathMu.Lock()
+	configPathTestOverride = path
+	configPathMu.Unlock()
 }
 
 // GetPreferences returns preferences based on the config file
@@ -83,26 +99,59 @@ func loadConfig() (err error) {
 		ymlPath := GetConfigPath()
 		exist, _ := utils.FileExist(ymlPath)
 		if exist {
-			bs, err := os.ReadFile(ymlPath)
-			if err != nil {
-				err = fmt.Errorf("Failed to read config file: %s", ymlPath)
+			bs, readErr := os.ReadFile(ymlPath)
+			if readErr != nil {
+				err = fmt.Errorf("failed to read config file %s: %w", ymlPath, readErr)
+				return
 			}
 
-			err = yaml.Unmarshal(bs, &config)
-			if err != nil {
-				err = fmt.Errorf("Failed to parse contents of config file: %s", ymlPath)
+			if unmarshalErr := yaml.Unmarshal(bs, &config); unmarshalErr != nil {
+				err = fmt.Errorf("failed to parse config file %s: %w", ymlPath, unmarshalErr)
+				return
 			}
 		}
 	})
 	return
 }
 
-// saveConfig save config to file
-func saveConfig() error {
+// reloadConfigFromDisk re-reads the config file from disk, bypassing the sync.Once.
+// This is used after acquiring a lock to ensure we have the latest config state.
+// The caller must hold the config lock.
+func reloadConfigFromDisk() error {
+	ymlPath := GetConfigPath()
+	exist, _ := utils.FileExist(ymlPath)
+	if !exist {
+		// No config file yet, start with empty config
+		config = LocalConfig{}
+		return nil
+	}
+
+	bs, err := os.ReadFile(ymlPath)
+	if err != nil {
+		return fmt.Errorf("failed to read config file %s: %w", ymlPath, err)
+	}
+
+	if err := yaml.Unmarshal(bs, &config); err != nil {
+		return fmt.Errorf("failed to parse config file %s: %w", ymlPath, err)
+	}
+
+	return nil
+}
+
+// SetConfigForTesting replaces the in-memory config and marks it as loaded.
+// This allows tests to inject config without relying on file-based loading.
+func SetConfigForTesting(cfg LocalConfig) {
+	loadConfigOnce.Do(func() {}) // ensure sync.Once is spent
+	config = cfg
+}
+
+// saveConfigUnsafe saves config to file without acquiring a lock.
+// Caller must hold the config lock.
+func saveConfigUnsafe() error {
 	ymlPath := GetConfigPath()
 	bs, err := yaml.Marshal(config)
 	if err != nil {
 		return err
 	}
-	return os.WriteFile(ymlPath, bs, 0o660)
+	return os.WriteFile(ymlPath, bs, 0o600)
 }

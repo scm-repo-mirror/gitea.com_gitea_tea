@@ -32,7 +32,7 @@ var CmdUserCreate = cli.Command{
 		&cli.StringFlag{
 			Name:     "username",
 			Aliases:  []string{"u"},
-			Usage:    "Username for the new user",
+			Usage:    "Username for the new user (required)",
 			Required: true,
 		},
 		&cli.StringFlag{
@@ -49,9 +49,10 @@ var CmdUserCreate = cli.Command{
 			Usage: "Read password from stdin",
 		},
 		&cli.StringFlag{
-			Name:    "email",
-			Aliases: []string{"e"},
-			Usage:   "Email address for the new user",
+			Name:     "email",
+			Aliases:  []string{"e"},
+			Usage:    "Email address for the new user (required)",
+			Required: true,
 		},
 		&cli.StringFlag{
 			Name:  "full-name",
@@ -144,6 +145,10 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 		return fmt.Errorf("password cannot be empty")
 	}
 
+	if email == "" {
+		return fmt.Errorf("email is required")
+	}
+
 	client := ctx.Login.Client()
 
 	// Build create options
@@ -162,18 +167,11 @@ func RunUserCreate(_ stdctx.Context, cmd *cli.Command) error {
 	mustChangePassword := !noMustChangePassword
 	createOpts.MustChangePassword = &mustChangePassword
 
-	// Set visibility
-	switch visibility {
-	case "public":
-		vis := gitea.VisibleTypePublic
-		createOpts.Visibility = &vis
-	case "limited":
-		vis := gitea.VisibleTypeLimited
-		createOpts.Visibility = &vis
-	case "private":
-		vis := gitea.VisibleTypePrivate
-		createOpts.Visibility = &vis
+	vis, err := parseUserVisibility(visibility)
+	if err != nil {
+		return err
 	}
+	createOpts.Visibility = vis
 
 	// Create the user
 	user, _, err := client.AdminCreateUser(createOpts)

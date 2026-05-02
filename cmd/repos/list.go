@@ -5,6 +5,8 @@ package repos
 
 import (
 	stdctx "context"
+	"fmt"
+	"net/http"
 
 	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/modules/context"
@@ -32,6 +34,12 @@ var CmdReposListFlags = append([]cli.Flag{
 		Required: false,
 		Usage:    "List your starred repos instead",
 	},
+	&cli.StringFlag{
+		Name:     "owner",
+		Aliases:  []string{"O"},
+		Required: false,
+		Usage:    "List repos of a specific owner (org or user)",
+	},
 	repoFieldsFlag,
 	&typeFilterFlag,
 	&flags.PaginationPageFlag,
@@ -50,7 +58,10 @@ var CmdReposList = cli.Command{
 
 // RunReposList list repositories
 func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
-	teaCmd := context.InitCommand(cmd)
+	teaCmd, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 	client := teaCmd.Login.Client()
 
 	typeFilter, err := getTypeFilter(cmd)
@@ -59,25 +70,53 @@ func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	var rps []*gitea.Repository
-	if teaCmd.Bool("starred") {
+	if owner := teaCmd.String("owner"); owner != "" {
+		var err error
+		_, resp, orgErr := client.GetOrg(owner)
+		if orgErr != nil {
+			if resp == nil || resp.StatusCode != http.StatusNotFound {
+				return fmt.Errorf("could not find owner: %w", orgErr)
+			}
+			// not an org, treat as user
+			rps, _, err = client.ListUserRepos(owner, gitea.ListReposOptions{
+				ListOptions: flags.GetListOptions(cmd),
+			})
+		} else {
+			rps, _, err = client.ListOrgRepos(owner, gitea.ListOrgReposOptions{
+				ListOptions: flags.GetListOptions(cmd),
+			})
+		}
+		if err != nil {
+			return err
+		}
+	} else if teaCmd.Bool("starred") {
 		user, _, err := client.GetMyUserInfo()
 		if err != nil {
 			return err
 		}
 		rps, _, err = client.SearchRepos(gitea.SearchRepoOptions{
-			ListOptions:     flags.GetListOptions(),
+			ListOptions:     flags.GetListOptions(cmd),
 			StarredByUserID: user.ID,
 		})
+		if err != nil {
+			return err
+		}
 	} else if teaCmd.Bool("watched") {
-		rps, _, err = client.GetMyWatchedRepos() // TODO: this does not expose pagination..
+		// GetMyWatchedRepos doesn't expose server-side pagination,
+		// so we implement client-side pagination as a workaround
+		allRepos, _, err := client.GetMyWatchedRepos()
+		if err != nil {
+			return err
+		}
+		rps = paginateRepos(allRepos, flags.GetListOptions(cmd))
 	} else {
+		var err error
 		rps, _, err = client.ListMyRepos(gitea.ListReposOptions{
-			ListOptions: flags.GetListOptions(),
+			ListOptions: flags.GetListOptions(cmd),
 		})
-	}
-
-	if err != nil {
-		return err
+		if err != nil {
+			return err
+		}
 	}
 
 	reposFiltered := rps
@@ -90,8 +129,7 @@ func RunReposList(_ stdctx.Context, cmd *cli.Command) error {
 		return err
 	}
 
-	print.ReposList(reposFiltered, teaCmd.Output, fields)
-	return nil
+	return print.ReposList(reposFiltered, teaCmd.Output, fields)
 }
 
 func filterReposByType(repos []*gitea.Repository, t gitea.RepoType) []*gitea.Repository {
@@ -115,4 +153,35 @@ func filterReposByType(repos []*gitea.Repository, t gitea.RepoType) []*gitea.Rep
 		filtered = append(filtered, r)
 	}
 	return filtered
+}
+
+// paginateRepos implements client-side pagination for repositories.
+// This is a workaround for API endpoints that don't support server-side pagination.
+func paginateRepos(repos []*gitea.Repository, opts gitea.ListOptions) []*gitea.Repository {
+	if len(repos) == 0 {
+		return repos
+	}
+
+	pageSize := opts.PageSize
+	if pageSize <= 0 {
+		pageSize = flags.PaginationLimitFlag.Value
+	}
+
+	page := opts.Page
+	if page < 1 {
+		page = 1
+	}
+
+	start := (page - 1) * pageSize
+	end := start + pageSize
+
+	if start >= len(repos) {
+		return []*gitea.Repository{}
+	}
+
+	if end > len(repos) {
+		end = len(repos)
+	}
+
+	return repos[start:end]
 }

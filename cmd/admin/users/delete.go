@@ -58,7 +58,7 @@ func RunUserDelete(_ stdctx.Context, cmd *cli.Command) error {
 		fmt.Printf("Are you sure you want to delete user %s? [y/N] ", userInfo)
 		var response string
 		fmt.Scanln(&response)
-		if response != "y" && response != "Y" && response != "yes" {
+		if !isConfirmationAccepted(response) {
 			fmt.Println("Deletion cancelled.")
 			return nil
 		}

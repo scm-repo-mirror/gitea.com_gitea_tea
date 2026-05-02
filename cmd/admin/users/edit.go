@@ -145,7 +145,7 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 	client := ctx.Login.Client()
 	username := ctx.Args().First()
 
-	// Get current user to preserve existing settings
+	// Verify the user exists before attempting an update.
 	_, _, err := client.GetUserInfo(username)
 	if err != nil {
 		return fmt.Errorf("failed to get user info: %w", err)
@@ -226,20 +226,11 @@ func RunUserEdit(_ stdctx.Context, cmd *cli.Command) error {
 
 	// Handle visibility
 	if ctx.IsSet("visibility") {
-		visibility := ctx.String("visibility")
-		switch visibility {
-		case "public":
-			vis := gitea.VisibleTypePublic
-			editOpts.Visibility = &vis
-		case "limited":
-			vis := gitea.VisibleTypeLimited
-			editOpts.Visibility = &vis
-		case "private":
-			vis := gitea.VisibleTypePrivate
-			editOpts.Visibility = &vis
-		default:
-			return fmt.Errorf("invalid visibility: %s (must be public, limited, or private)", visibility)
+		vis, err := parseUserVisibility(ctx.String("visibility"))
+		if err != nil {
+			return err
 		}
+		editOpts.Visibility = vis
 	}
 
 	// Handle max repo creation

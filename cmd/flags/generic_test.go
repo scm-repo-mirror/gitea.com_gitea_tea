@@ -8,6 +8,7 @@ import (
 	"io"
 	"testing"
 
+	"code.gitea.io/sdk/gitea"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/urfave/cli/v3"
@@ -55,7 +56,7 @@ func TestPaginationFlags(t *testing.T) {
 			expectedPage:  2,
 			expectedLimit: 20,
 		},
-		{ //TODO: Should no paging be applied as -1 or a separate flag? It's not obvious that page=-1 turns off paging and limit is ignored
+		{ // TODO: Should no paging be applied as -1 or a separate flag? It's not obvious that page=-1 turns off paging and limit is ignored
 			name:          "no paging",
 			args:          []string{"test", "--limit", "20", "--page", "-1"},
 			expectedPage:  -1,
@@ -78,8 +79,8 @@ func TestPaginationFlags(t *testing.T) {
 			require.NoError(t, err)
 		})
 	}
-
 }
+
 func TestPaginationFailures(t *testing.T) {
 	cases := []struct {
 		name          string
@@ -102,7 +103,7 @@ func TestPaginationFailures(t *testing.T) {
 			expectedError: ErrPage,
 		},
 		{
-			//urfave does not validate all flags in one pass
+			// urfave does not validate all flags in one pass
 			name:          "negative paging and paging",
 			args:          []string{"test", "--page", "-2", "--limit", "-10"},
 			expectedError: ErrPage,
@@ -122,4 +123,30 @@ func TestPaginationFailures(t *testing.T) {
 			// require.ErrorIs(t, err, tc.expectedError)
 		})
 	}
+}
+
+func TestGetListOptionsDoesNotLeakBetweenCommands(t *testing.T) {
+	var results []gitea.ListOptions
+
+	run := func(args []string) {
+		t.Helper()
+
+		cmd := cli.Command{
+			Name: "test-paging",
+			Action: func(_ context.Context, cmd *cli.Command) error {
+				results = append(results, GetListOptions(cmd))
+				return nil
+			},
+			Flags: PaginationFlags,
+		}
+
+		require.NoError(t, cmd.Run(context.Background(), args))
+	}
+
+	run([]string{"test", "--page", "5", "--limit", "10"})
+	run([]string{"test"})
+
+	require.Len(t, results, 2)
+	assert.Equal(t, gitea.ListOptions{Page: 5, PageSize: 10}, results[0])
+	assert.Equal(t, gitea.ListOptions{Page: defaultPageValue, PageSize: defaultLimitValue}, results[1])
 }

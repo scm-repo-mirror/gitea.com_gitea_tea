@@ -67,7 +67,7 @@ Add a Gitea login
 
 **--token, -t**="": Access token. Can be obtained from Settings > Applications
 
-**--url, -u**="": Server URL (default: https://gitea.com)
+**--url, -u**="": Server URL (default: "https://gitea.com")
 
 **--user**="": User for basic auth (will create token)
 
@@ -111,7 +111,7 @@ List, create and update issues
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,title,state,author,milestone,labels,owner,repo)
+		 (default: "index,title,state,author,milestone,labels,owner,repo")
 
 **--from, -F**="": Filter by activity after this date
 
@@ -157,7 +157,7 @@ List issues of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,title,state,author,milestone,labels,owner,repo)
+		 (default: "index,title,state,author,milestone,labels,owner,repo")
 
 **--from, -F**="": Filter by activity after this date
 
@@ -274,8 +274,8 @@ Manage and checkout pull requests
 **--comments**: Whether to display comments (will prompt if not provided & run interactively)
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
-			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments
-		 (default: index,title,state,author,milestone,updated,labels)
+			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments,ci
+		 (default: "index,title,state,author,milestone,updated,labels")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -296,8 +296,8 @@ Manage and checkout pull requests
 List pull requests of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
-			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments
-		 (default: index,title,state,author,milestone,updated,labels)
+			index,state,author,author-id,url,title,body,mergeable,base,base-commit,head,diff,patch,created,updated,deadline,assignees,milestone,labels,comments,ci
+		 (default: "index,title,state,author,milestone,updated,labels")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -345,6 +345,8 @@ Deletes local & remote feature-branches for a closed pull request
 
 Create a pull-request
 
+**--agit**: Create an agit flow pull request
+
 **--allow-maintainer-edits, --edits**: Enable maintainers to push to the base branch of created pull
 
 **--assignees, -a**="": Comma-separated list of usernames to assign
@@ -371,6 +373,8 @@ Create a pull-request
 
 **--title, -t**="": 
 
+**--topic**="": Topic name for agit flow pull request
+
 ### close
 
 Change state of one or more pull requests to 'closed'
@@ -394,6 +398,36 @@ Change state of one or more pull requests to 'open'
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### edit, e
+
+Edit one or more pull requests
+
+**--add-assignees, -a**="": Comma-separated list of usernames to assign
+
+**--add-labels, -L**="": Comma-separated list of labels to assign. Takes precedence over --remove-labels
+
+**--add-reviewers, -r**="": Comma-separated list of usernames to request review from
+
+**--deadline, -D**="": Deadline timestamp to assign
+
+**--description, -d**="": 
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--milestone, -m**="": Milestone to assign
+
+**--referenced-version, -v**="": commit-hash or tag name to assign
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--remove-labels**="": Comma-separated list of labels to remove
+
+**--remove-reviewers**="": Comma-separated list of usernames to remove from reviewers
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+**--title, -t**="": 
 
 ### review
 
@@ -445,9 +479,49 @@ Merge a pull request
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
-**--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: merge)
+**--style, -s**="": Kind of merge to perform: merge, rebase, squash, rebase-merge (default: "merge")
 
 **--title, -t**="": Merge commit title
+
+### review-comments, rc
+
+List review comments on a pull request
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			id,body,reviewer,path,line,resolver,created,updated,url
+		 (default: "id,path,line,body,reviewer,resolver")
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### resolve
+
+Resolve a review comment on a pull request
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### unresolve
+
+Unresolve a review comment on a pull request
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
 ## labels, label
 
@@ -545,7 +619,7 @@ List and create milestones
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			title,state,items_open,items_closed,items,duedate,description,created,updated,closed,id
-		 (default: title,items,duedate)
+		 (default: "title,items,duedate")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -567,7 +641,7 @@ List milestones of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			title,state,items_open,items_closed,items,duedate,description,created,updated,closed,id
-		 (default: title,items,duedate)
+		 (default: "title,items,duedate")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -647,7 +721,7 @@ manage issue/pull of an milestone
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			index,state,kind,author,author-id,url,title,body,created,updated,deadline,assignees,milestone,labels,comments,owner,repo
-		 (default: index,kind,title,state,updated,labels)
+		 (default: "index,kind,title,state,updated,labels")
 
 **--kind**="": Filter by kind (issue|pull)
 
@@ -721,7 +795,7 @@ List Releases
 
 Create a release
 
-**--asset, -a**="": Path to file attachment. Can be specified multiple times (default: [])
+**--asset, -a**="": Path to file attachment. Can be specified multiple times
 
 **--draft, -d**: Is a draft
 
@@ -849,11 +923,15 @@ Operate on tracked times of a repository's issues & pulls
 
 **--from, -f**="": Show only times tracked after this date
 
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--mine, -m**: Show all times tracked by you across all repositories (overrides command arguments)
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
 
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
@@ -909,11 +987,15 @@ List tracked times on issues & pulls
 
 **--from, -f**="": Show only times tracked after this date
 
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--mine, -m**: Show all times tracked by you across all repositories (overrides command arguments)
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
 
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
@@ -983,17 +1065,19 @@ Delete users Organizations
 
 ## repos, repo
 
-Show repository details
+Manage repositories
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--owner, -O**="": List repos of a specific owner (org or user)
 
 **--page, -p**="": specify page (default: 1)
 
@@ -1009,13 +1093,15 @@ List repositories you have access to
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--owner, -O**="": List repos of a specific owner (org or user)
 
 **--page, -p**="": specify page (default: 1)
 
@@ -1033,7 +1119,7 @@ Find any repo on an Gitea instance
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			description,forks,id,name,owner,stars,ssh,updated,url,permission,type
-		 (default: owner,name,type,ssh)
+		 (default: "owner,name,type,ssh")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1187,6 +1273,32 @@ Delete an existing repository
 
 **--owner, -O**="": owner of the repo
 
+### edit, e
+
+Edit repository properties
+
+**--archived**="": Set archived [true/false]
+
+**--default-branch**="": Set default branch
+
+**--description, --desc**="": New description of the repository
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--name**="": New name of the repository
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--private**="": Set private [true/false]
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+**--template**="": Set template [true/false]
+
+**--website**="": New website URL of the repository
+
 ## branches, branch, b
 
 Consult branches
@@ -1195,7 +1307,7 @@ Consult branches
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			name,protected,user-can-merge,user-can-push,protection
-		 (default: name,protected,user-can-merge,user-can-push)
+		 (default: "name,protected,user-can-merge,user-can-push")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1215,7 +1327,7 @@ List branches of the repository
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			name,protected,user-can-merge,user-can-push,protection
-		 (default: name,protected,user-can-merge,user-can-push)
+		 (default: "name,protected,user-can-merge,user-can-push")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1235,7 +1347,7 @@ Protect branches
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			name,protected,user-can-merge,user-can-push,protection
-		 (default: name,protected,user-can-merge,user-can-push)
+		 (default: "name,protected,user-can-merge,user-can-push")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1255,7 +1367,27 @@ Unprotect branches
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			name,protected,user-can-merge,user-can-push,protection
-		 (default: name,protected,user-can-merge,user-can-push)
+		 (default: "name,protected,user-can-merge,user-can-push")
+
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### rename, rn
+
+Rename a branch
+
+**--fields, -f**="": Comma-separated list of fields to print. Available values:
+			name,protected,user-can-merge,user-can-push,protection
+		 (default: "name,protected,user-can-merge,user-can-push")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1287,9 +1419,13 @@ Manage repository action secrets
 
 List action secrets
 
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
 
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
@@ -1373,11 +1509,161 @@ Delete an action variable
 
 **--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
 
+### runs, run
+
+Manage workflow runs
+
+#### list, ls
+
+List workflow runs
+
+**--actor**="": Filter by actor username (who triggered the run)
+
+**--branch**="": Filter by branch name
+
+**--event**="": Filter by event type (push, pull_request, etc.)
+
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+**--since**="": Show runs started after this time (e.g., '24h', '2024-01-01')
+
+**--status**="": Filter by status (success, failure, pending, queued, in_progress, skipped, canceled)
+
+**--until**="": Show runs started before this time (e.g., '2024-01-01')
+
+#### view, show, get
+
+View workflow run details
+
+**--jobs**: show jobs table
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### delete, remove, rm, cancel
+
+Delete or cancel a workflow run
+
+**--confirm, -y**: confirm deletion without prompting
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### logs, log
+
+View workflow run logs
+
+**--follow, -f**: follow log output (like tail -f), requires job to be in progress
+
+**--job**="": specific job ID to view logs for (if omitted, shows all jobs)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+### workflows, workflow
+
+Manage repository workflows
+
+#### list, ls
+
+List repository workflows
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### view, show, get
+
+View workflow details
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### dispatch, trigger, run
+
+Dispatch a workflow run
+
+**--follow, -f**: follow log output after dispatching
+
+**--input, -i**="": workflow input in key=value format (can be specified multiple times)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--ref, -r**="": branch or tag to dispatch on (default: current branch)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### enable
+
+Enable a workflow
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
+#### disable
+
+Disable a workflow
+
+**--confirm, -y**: confirm disable without prompting
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--remote, -R**="": Discover Gitea login from remote. Optional
+
+**--repo, -r**="": Override local repository path or gitea repository slug to interact with. Optional
+
 ## webhooks, webhook, hooks, hook
 
 Manage webhooks
 
 **--global**: operate on global webhooks
+
+**--limit, --lm**="": specify limit of items per page (default: 30)
 
 **--login**="": gitea login instance to use
 
@@ -1389,6 +1675,8 @@ Manage webhooks
 
 **--output, -o**="": output format [table, csv, simple, tsv, yaml, json]
 
+**--page, -p**="": specify page (default: 1)
+
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
 **--repo**="": repository to operate on
@@ -1399,9 +1687,13 @@ Manage webhooks
 
 List webhooks
 
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
 
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
@@ -1417,7 +1709,7 @@ Create a webhook
 
 **--branch-filter**="": branch filter for push events
 
-**--events**="": comma separated list of events (default: push)
+**--events**="": comma separated list of events (default: "push")
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
@@ -1429,7 +1721,7 @@ Create a webhook
 
 **--secret**="": webhook secret
 
-**--type**="": webhook type (gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist) (default: gitea)
+**--type**="": webhook type (gitea, gogs, slack, discord, dingtalk, telegram, msteams, feishu, wechatwork, packagist) (default: "gitea")
 
 ### delete, rm
 
@@ -1499,7 +1791,7 @@ Show notifications
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,status,updated,index,type,state,title,repository
-		 (default: id,status,index,type,state,title)
+		 (default: "id,status,index,type,state,title")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1517,7 +1809,7 @@ Show notifications
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 **--types, -t**="": Comma-separated list of subject types to filter by. Available values:
 			issue,pull,repository,commit
@@ -1529,7 +1821,7 @@ List notifications
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,status,updated,index,type,state,title,repository
-		 (default: id,status,index,type,state,title)
+		 (default: "id,status,index,type,state,title")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1547,7 +1839,7 @@ List notifications
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 **--types, -t**="": Comma-separated list of subject types to filter by. Available values:
 			issue,pull,repository,commit
@@ -1573,7 +1865,7 @@ Mark all filtered or a specific notification as read
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### unread, u
 
@@ -1595,7 +1887,7 @@ Mark all filtered or a specific notification as unread
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### pin, p
 
@@ -1617,7 +1909,7 @@ Mark all filtered or a specific notification as pinned
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ### unpin
 
@@ -1639,7 +1931,7 @@ Unpin all pinned or a specific notification
 
 **--states, -s**="": Comma-separated list of notification states to filter by. Available values:
 			pinned,unread,read
-		 (default: unread,pinned)
+		 (default: "unread,pinned")
 
 ## clone, C
 
@@ -1648,6 +1940,50 @@ Clone a repository locally
 **--depth, -d**="": num commits to fetch, defaults to all (default: 0)
 
 **--login, -l**="": Use a different Gitea Login. Optional
+
+## ssh-keys, ssh-key
+
+Manage SSH public keys
+
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
+
+### list, ls
+
+List SSH keys
+
+**--limit, --lm**="": specify limit of items per page (default: 30)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--page, -p**="": specify page (default: 1)
+
+### add
+
+Add an SSH public key
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+**--title, -t**="": Title for the key (defaults to the filename without extension)
+
+### delete, rm
+
+Delete an SSH key
+
+**--confirm, -y**: Confirm deletion (required)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
 
 ## admin, a
 
@@ -1659,7 +1995,7 @@ Manage registered users
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,login,full_name,email,avatar_url,language,is_admin,restricted,prohibit_login,location,website,description,visibility,activated,lastlogin_at,created_at
-		 (default: id,login,full_name,email,activated)
+		 (default: "id,login,full_name,email,activated")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1679,7 +2015,7 @@ List Users
 
 **--fields, -f**="": Comma-separated list of fields to print. Available values:
 			id,login,full_name,email,avatar_url,language,is_admin,restricted,prohibit_login,location,website,description,visibility,activated,lastlogin_at,created_at
-		 (default: id,login,full_name,email,activated)
+		 (default: "id,login,full_name,email,activated")
 
 **--limit, --lm**="": specify limit of items per page (default: 30)
 
@@ -1798,6 +2134,26 @@ Delete a user
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
+
+## api
+
+Make an authenticated API request
+
+**--Field, -F**="": Add a typed field to the request body (key=value, @file, or @- for stdin)
+
+**--data, -d**="": Raw JSON request body (use @file to read from file, @- for stdin)
+
+**--field, -f**="": Add a string field to the request body (key=value)
+
+**--header, -H**="": Add a custom header (key:value)
+
+**--include, -i**: Include HTTP status and response headers in output (written to stderr)
+
+**--login, -l**="": Use a different Gitea Login. Optional
+
+**--method, -X**="": HTTP method (GET, POST, PUT, PATCH, DELETE) (default: "GET")
+
+**--output, -o**="": Write response body to file instead of stdout (use '-' for stdout)
 
 **--remote, -R**="": Discover Gitea login from remote. Optional
 
