@@ -18,7 +18,9 @@ func useTempConfigPath(t *testing.T) string {
 
 	configPath := filepath.Join(t.TempDir(), "config.yml")
 	config.SetConfigPathForTesting(configPath)
+	config.SetConfigForTesting(config.LocalConfig{})
 	t.Cleanup(func() {
+		config.SetConfigForTesting(config.LocalConfig{})
 		config.SetConfigPathForTesting("")
 	})
 
