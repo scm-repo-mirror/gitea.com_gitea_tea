@@ -30,11 +30,6 @@ var CmdSSHKeyAdd = cli.Command{
 			Aliases: []string{"t"},
 			Usage:   "Title for the key (defaults to the filename without extension)",
 		},
-		&cli.BoolFlag{
-			Name:    "read-only",
-			Aliases: []string{"ro"},
-			Usage:   "Add the key as read-only (authentication only, no push access)",
-		},
 	}, flags.LoginOutputFlags...),
 }
 
@@ -67,9 +62,8 @@ func RunSSHKeyAdd(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	key, _, err := ctx.Login.Client().CreatePublicKey(gitea.CreateKeyOption{
-		Title:    title,
-		Key:      keyContent,
-		ReadOnly: ctx.Bool("read-only"),
+		Title: title,
+		Key:   keyContent,
 	})
 	if err != nil {
 		return err

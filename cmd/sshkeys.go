@@ -13,7 +13,7 @@ import (
 // CmdSSHKeys represents the ssh-keys command group
 var CmdSSHKeys = cli.Command{
 	Name:        "ssh-keys",
-	Aliases:     []string{"ssh-key", "keys"},
+	Aliases:     []string{"ssh-key"},
 	Category:    catSetup,
 	Usage:       "Manage SSH public keys",
 	Description: "List, add, or delete SSH public keys on the current user's account",

@@ -1941,7 +1941,7 @@ Clone a repository locally
 
 **--login, -l**="": Use a different Gitea Login. Optional
 
-## ssh-keys, ssh-key, keys
+## ssh-keys, ssh-key
 
 Manage SSH public keys
 
@@ -1972,8 +1972,6 @@ Add an SSH public key
 **--login, -l**="": Use a different Gitea Login. Optional
 
 **--output, -o**="": Output format. (simple, table, csv, tsv, yaml, json)
-
-**--read-only, --ro**: Add the key as read-only (authentication only, no push access)
 
 **--title, -t**="": Title for the key (defaults to the filename without extension)
 
