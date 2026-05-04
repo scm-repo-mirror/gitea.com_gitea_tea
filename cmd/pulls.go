@@ -6,17 +6,49 @@ package cmd
 import (
 	stdctx "context"
 	"fmt"
+	"time"
 
+	"code.gitea.io/sdk/gitea"
+	"code.gitea.io/tea/cmd/flags"
 	"code.gitea.io/tea/cmd/pulls"
 	"code.gitea.io/tea/modules/context"
 	"code.gitea.io/tea/modules/interact"
 	"code.gitea.io/tea/modules/print"
 	"code.gitea.io/tea/modules/utils"
-	"code.gitea.io/tea/modules/workaround"
 
-	"code.gitea.io/sdk/gitea"
 	"github.com/urfave/cli/v3"
 )
+
+type pullLabelData = detailLabelData
+
+type pullReviewData = detailReviewData
+
+type pullCommentData = detailCommentData
+
+type pullData struct {
+	ID        int64             `json:"id"`
+	Index     int64             `json:"index"`
+	Title     string            `json:"title"`
+	State     gitea.StateType   `json:"state"`
+	Created   *time.Time        `json:"created"`
+	Updated   *time.Time        `json:"updated"`
+	Labels    []pullLabelData   `json:"labels"`
+	User      string            `json:"user"`
+	Body      string            `json:"body"`
+	Assignees []string          `json:"assignees"`
+	URL       string            `json:"url"`
+	Base      string            `json:"base"`
+	Head      string            `json:"head"`
+	HeadSha   string            `json:"headSha"`
+	DiffURL   string            `json:"diffUrl"`
+	Mergeable bool              `json:"mergeable"`
+	HasMerged bool              `json:"hasMerged"`
+	MergedAt  *time.Time        `json:"mergedAt"`
+	MergedBy  string            `json:"mergedBy,omitempty"`
+	ClosedAt  *time.Time        `json:"closedAt"`
+	Reviews   []pullReviewData  `json:"reviews"`
+	Comments  []pullCommentData `json:"comments"`
+}
 
 // CmdPulls is the main command to operate on PRs
 var CmdPulls = cli.Command{
@@ -40,10 +72,14 @@ var CmdPulls = cli.Command{
 		&pulls.CmdPullsCreate,
 		&pulls.CmdPullsClose,
 		&pulls.CmdPullsReopen,
+		&pulls.CmdPullsEdit,
 		&pulls.CmdPullsReview,
 		&pulls.CmdPullsApprove,
 		&pulls.CmdPullsReject,
 		&pulls.CmdPullsMerge,
+		&pulls.CmdPullsReviewComments,
+		&pulls.CmdPullsResolve,
+		&pulls.CmdPullsUnresolve,
 	},
 }
 
@@ -55,8 +91,13 @@ func runPulls(ctx stdctx.Context, cmd *cli.Command) error {
 }
 
 func runPullDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
-	ctx := context.InitCommand(cmd)
-	ctx.Ensure(context.CtxRequirement{RemoteRepo: true})
+	ctx, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
+	if err := ctx.Ensure(context.CtxRequirement{RemoteRepo: true}); err != nil {
+		return err
+	}
 	idx, err := utils.ArgToIndex(index)
 	if err != nil {
 		return err
@@ -67,15 +108,28 @@ func runPullDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	if err != nil {
 		return err
 	}
-	if err := workaround.FixPullHeadSha(client, pr); err != nil {
-		return err
+
+	var reviews []*gitea.PullReview
+	for page := 1; ; {
+		page_reviews, resp, err := client.ListPullReviews(ctx.Owner, ctx.Repo, idx, gitea.ListPullReviewsOptions{
+			ListOptions: gitea.ListOptions{Page: page, PageSize: 50},
+		})
+		if err != nil {
+			fmt.Printf("error while loading reviews: %v\n", err)
+			break
+		}
+		reviews = append(reviews, page_reviews...)
+		if resp == nil || resp.NextPage == 0 {
+			break
+		}
+		page = resp.NextPage
 	}
 
-	reviews, _, err := client.ListPullReviews(ctx.Owner, ctx.Repo, idx, gitea.ListPullReviewsOptions{
-		ListOptions: gitea.ListOptions{Page: -1},
-	})
-	if err != nil {
-		fmt.Printf("error while loading reviews: %v\n", err)
+	if ctx.IsSet("output") {
+		switch ctx.String("output") {
+		case "json":
+			return runPullDetailAsJSON(ctx, pr, reviews)
+		}
 	}
 
 	ci, _, err := client.GetCombinedStatus(ctx.Owner, ctx.Repo, pr.Head.Sha)
@@ -93,4 +147,50 @@ func runPullDetail(_ stdctx.Context, cmd *cli.Command, index string) error {
 	}
 
 	return nil
+}
+
+func runPullDetailAsJSON(ctx *context.TeaContext, pr *gitea.PullRequest, reviews []*gitea.PullReview) error {
+	c := ctx.Login.Client()
+	opts := gitea.ListIssueCommentOptions{ListOptions: flags.GetListOptions(ctx.Command)}
+
+	mergedBy := ""
+	if pr.MergedBy != nil {
+		mergedBy = pr.MergedBy.UserName
+	}
+
+	pullSlice := pullData{
+		ID:        pr.ID,
+		Index:     pr.Index,
+		Title:     pr.Title,
+		State:     pr.State,
+		Created:   pr.Created,
+		Updated:   pr.Updated,
+		User:      username(pr.Poster),
+		Body:      pr.Body,
+		Labels:    buildDetailLabels(pr.Labels),
+		Assignees: buildDetailAssignees(pr.Assignees),
+		URL:       pr.HTMLURL,
+		Base:      pr.Base.Ref,
+		Head:      pr.Head.Ref,
+		HeadSha:   pr.Head.Sha,
+		DiffURL:   pr.DiffURL,
+		Mergeable: pr.Mergeable,
+		HasMerged: pr.HasMerged,
+		MergedAt:  pr.Merged,
+		MergedBy:  mergedBy,
+		ClosedAt:  pr.Closed,
+		Reviews:   buildDetailReviews(reviews),
+		Comments:  make([]pullCommentData, 0),
+	}
+
+	if ctx.Bool("comments") {
+		comments, _, err := c.ListIssueComments(ctx.Owner, ctx.Repo, pr.Index, opts)
+		if err != nil {
+			return err
+		}
+
+		pullSlice.Comments = buildDetailComments(comments)
+	}
+
+	return writeIndentedJSON(ctx.Writer, pullSlice)
 }

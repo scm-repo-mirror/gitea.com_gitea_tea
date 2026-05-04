@@ -6,6 +6,7 @@ package repos
 import (
 	stdctx "context"
 	"fmt"
+	"net/http"
 	"strings"
 
 	"code.gitea.io/tea/cmd/flags"
@@ -57,17 +58,19 @@ var CmdReposSearch = cli.Command{
 }
 
 func runReposSearch(_ stdctx.Context, cmd *cli.Command) error {
-	teaCmd := context.InitCommand(cmd)
+	teaCmd, err := context.InitCommand(cmd)
+	if err != nil {
+		return err
+	}
 	client := teaCmd.Login.Client()
 
 	var ownerID int64
 	if teaCmd.IsSet("owner") {
-		// test if owner is a organisation
-		org, _, err := client.GetOrg(teaCmd.String("owner"))
+		// test if owner is an organization
+		org, resp, err := client.GetOrg(teaCmd.String("owner"))
 		if err != nil {
-			// HACK: the client does not return a response on 404, so we can't check res.StatusCode
-			if err.Error() != "404 Not Found" {
-				return fmt.Errorf("Could not find owner: %s", err)
+			if resp == nil || resp.StatusCode != http.StatusNotFound {
+				return fmt.Errorf("could not find owner: %w", err)
 			}
 
 			// if owner is no org, its a user
@@ -109,7 +112,7 @@ func runReposSearch(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	rps, _, err := client.SearchRepos(gitea.SearchRepoOptions{
-		ListOptions:          flags.GetListOptions(),
+		ListOptions:          flags.GetListOptions(cmd),
 		OwnerID:              ownerID,
 		IsPrivate:            isPrivate,
 		IsArchived:           isArchived,
@@ -127,6 +130,5 @@ func runReposSearch(_ stdctx.Context, cmd *cli.Command) error {
 	if err != nil {
 		return err
 	}
-	print.ReposList(rps, teaCmd.Output, fields)
-	return nil
+	return print.ReposList(rps, teaCmd.Output, fields)
 }

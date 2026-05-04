@@ -42,7 +42,9 @@ COMMANDS:
     organizations, organization, org  List, create, delete organizations
     repos, repo                       Show repository details
     branches, branch, b               Consult branches
+    actions                           Manage repository actions (secrets, variables)
     comment, c                        Add a comment to an issue / pr
+    webhooks, webhook                 Manage repository webhooks
 
   HELPERS:
     open, o                         Open something of the repository in web browser
@@ -77,6 +79,15 @@ EXAMPLES
   tea open 189                        # open web ui for issue 189
   tea open milestones                 # open web ui for milestones
 
+  tea actions secrets list            # list all repository action secrets
+  tea actions secrets create API_KEY  # create a new secret (will prompt for value)
+  tea actions variables list          # list all repository action variables
+  tea actions variables set API_URL https://api.example.com
+
+  tea webhooks list                   # list repository webhooks
+  tea webhooks list --org myorg       # list organization webhooks
+  tea webhooks create https://example.com/hook --events push,pull_request
+
   # send gitea desktop notifications every 5 minutes (bash + libnotify)
   while :; do tea notifications --mine -o simple | xargs -i notify-send {}; sleep 300; done
 
@@ -86,7 +97,6 @@ ABOUT
   More info about Gitea itself on https://about.gitea.com.
 ```
 
-- [Compare features with other git forge CLIs](./FEATURE-COMPARISON.md)
 - tea uses [code.gitea.io/sdk](https://code.gitea.io/sdk) and interacts with the Gitea API.
 
 ## Installation
@@ -159,7 +169,7 @@ tea man --out ./tea.man
 
 ## Compilation
 
-Make sure you have a current go version installed (1.13 or newer).
+Make sure you have a current Go version installed (1.26 or newer).
 
 - To compile the source yourself with the recommended flags & tags:
   ```sh

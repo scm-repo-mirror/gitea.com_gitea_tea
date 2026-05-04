@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"code.gitea.io/tea/modules/config"
+	"code.gitea.io/tea/modules/httputil"
 	"code.gitea.io/tea/modules/task"
 	"code.gitea.io/tea/modules/utils"
 
@@ -27,9 +28,6 @@ import (
 
 // Constants for OAuth2 PKCE flow
 const (
-	// default client ID included in most Gitea instances
-	defaultClientID = "d57cb8c4-630c-4168-8324-ec79935e18d4"
-
 	// default scopes to request
 	defaultScopes = "admin,user,issue,misc,notification,organization,package,repository"
 
@@ -65,7 +63,7 @@ func OAuthLoginWithOptions(name, giteaURL string, insecure bool) error {
 		Name:        name,
 		URL:         giteaURL,
 		Insecure:    insecure,
-		ClientID:    defaultClientID,
+		ClientID:    config.DefaultClientID,
 		RedirectURL: fmt.Sprintf("http://%s:%d", redirectHost, redirectPort),
 		Port:        redirectPort,
 	}
@@ -74,15 +72,27 @@ func OAuthLoginWithOptions(name, giteaURL string, insecure bool) error {
 
 // OAuthLoginWithFullOptions performs an OAuth2 PKCE login flow with full options control
 func OAuthLoginWithFullOptions(opts OAuthOptions) error {
-	// Normalize URL
-	serverURL, err := utils.NormalizeURL(opts.URL)
+	serverURL, token, err := performBrowserOAuthFlow(opts)
 	if err != nil {
-		return fmt.Errorf("unable to parse URL: %s", err)
+		return err
 	}
+
+	return createLoginFromToken(opts.Name, serverURL, token, opts.Insecure)
+}
+
+// performBrowserOAuthFlow performs the browser-based OAuth2 PKCE flow and returns the token.
+// This is the shared implementation used by both new logins and re-authentication.
+func performBrowserOAuthFlow(opts OAuthOptions) (serverURL string, token *oauth2.Token, err error) {
+	// Normalize URL
+	normalizedURL, err := utils.NormalizeURL(opts.URL)
+	if err != nil {
+		return "", nil, fmt.Errorf("unable to parse URL: %s", err)
+	}
+	serverURL = normalizedURL.String()
 
 	// Set defaults if needed
 	if opts.ClientID == "" {
-		opts.ClientID = defaultClientID
+		opts.ClientID = config.DefaultClientID
 	}
 
 	// If the redirect URL is specified, parse it to extract port if needed
@@ -110,7 +120,7 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 	// Generate code verifier (random string)
 	codeVerifier, err := generateCodeVerifier(codeVerifierLength)
 	if err != nil {
-		return fmt.Errorf("failed to generate code verifier: %s", err)
+		return "", nil, fmt.Errorf("failed to generate code verifier: %s", err)
 	}
 
 	// Generate code challenge (SHA256 hash of code verifier)
@@ -121,8 +131,8 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 	ctx = context.WithValue(ctx, oauth2.HTTPClient, createHTTPClient(opts.Insecure))
 
 	// Configure the OAuth2 endpoints
-	authURL := fmt.Sprintf("%s/login/oauth/authorize", serverURL)
-	tokenURL := fmt.Sprintf("%s/login/oauth/access_token", serverURL)
+	authURL := fmt.Sprintf("%s/login/oauth/authorize", normalizedURL)
+	tokenURL := fmt.Sprintf("%s/login/oauth/access_token", normalizedURL)
 
 	oauth2Config := &oauth2.Config{
 		ClientID:     opts.ClientID,
@@ -144,7 +154,7 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 	// Generate state parameter to protect against CSRF
 	state, err := generateCodeVerifier(32)
 	if err != nil {
-		return fmt.Errorf("failed to generate state: %s", err)
+		return "", nil, fmt.Errorf("failed to generate state: %s", err)
 	}
 
 	// Get the authorization URL
@@ -159,7 +169,7 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 			strings.Contains(err.Error(), "redirect") {
 			fmt.Println("\nError: Redirect URL not registered in Gitea")
 			fmt.Println("\nTo fix this, you need to register the redirect URL in Gitea:")
-			fmt.Printf("1. Go to your Gitea instance: %s\n", serverURL)
+			fmt.Printf("1. Go to your Gitea instance: %s\n", normalizedURL)
 			fmt.Println("2. Sign in and go to Settings > Applications")
 			fmt.Println("3. Register a new OAuth2 application with:")
 			fmt.Printf("   - Application Name: tea-cli (or any name)\n")
@@ -168,35 +178,30 @@ func OAuthLoginWithFullOptions(opts OAuthOptions) error {
 			fmt.Printf("   tea login add --oauth --client-id YOUR_CLIENT_ID --redirect-url %s\n", opts.RedirectURL)
 			fmt.Println("\nAlternatively, you can use a token-based login: tea login add")
 		}
-		return fmt.Errorf("authorization failed: %s", err)
+		return "", nil, fmt.Errorf("authorization failed: %s", err)
 	}
 
 	// Verify state to prevent CSRF attacks
 	if state != receivedState {
-		return fmt.Errorf("state mismatch, possible CSRF attack")
+		return "", nil, fmt.Errorf("state mismatch, possible CSRF attack")
 	}
 
 	// Exchange authorization code for token
-	token, err := oauth2Config.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", codeVerifier))
+	token, err = oauth2Config.Exchange(ctx, code, oauth2.SetAuthURLParam("code_verifier", codeVerifier))
 	if err != nil {
-		return fmt.Errorf("token exchange failed: %s", err)
+		return "", nil, fmt.Errorf("token exchange failed: %s", err)
 	}
 
-	// Create login with token data
-	return createLoginFromToken(opts.Name, serverURL.String(), token, opts.Insecure)
+	return serverURL, token, nil
 }
 
 // createHTTPClient creates an HTTP client with optional insecure setting
 func createHTTPClient(insecure bool) *http.Client {
-	client := &http.Client{}
-	if insecure {
-		client = &http.Client{
-			Transport: &http.Transport{
-				TLSClientConfig: &tls.Config{InsecureSkipVerify: true},
-			},
-		}
+	return &http.Client{
+		Transport: httputil.WrapTransport(&http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: insecure},
+		}),
 	}
-	return client
 }
 
 // generateCodeVerifier creates a cryptographically random string for PKCE
@@ -221,7 +226,6 @@ func startLocalServerAndOpenBrowser(authURL, expectedState string, opts OAuthOpt
 	codeChan := make(chan string, 1)
 	stateChan := make(chan string, 1)
 	errChan := make(chan error, 1)
-	portChan := make(chan int, 1)
 
 	// Parse the redirect URL to get the path
 	parsedURL, err := url.Parse(opts.RedirectURL)
@@ -306,7 +310,6 @@ func startLocalServerAndOpenBrowser(authURL, expectedState string, opts OAuthOpt
 	if port == 0 {
 		addr := listener.Addr().(*net.TCPAddr)
 		port = addr.Port
-		portChan <- port
 
 		// Update redirect URL with actual port
 		parsedURL.Host = fmt.Sprintf("%s:%d", hostname, port)
@@ -372,20 +375,15 @@ func createLoginFromToken(name, serverURL string, token *oauth2.Token, insecure 
 		}
 	}
 
-	// Create login object
+	// Create login object with OAuth auth method
 	login := config.Login{
 		Name:         name,
 		URL:          serverURL,
-		Token:        token.AccessToken,
-		RefreshToken: token.RefreshToken,
+		Token:        token.AccessToken, // temporarily set for Client() validation
+		AuthMethod:   config.AuthMethodOAuth,
 		Insecure:     insecure,
 		VersionCheck: true,
 		Created:      time.Now().Unix(),
-	}
-
-	// Set token expiry if available
-	if !token.Expiry.IsZero() {
-		login.TokenExpiry = token.Expiry.Unix()
 	}
 
 	// Validate token by getting user info
@@ -394,6 +392,9 @@ func createLoginFromToken(name, serverURL string, token *oauth2.Token, insecure 
 	if err != nil {
 		return fmt.Errorf("failed to validate token: %s", err)
 	}
+
+	// Clear token from YAML fields (will be stored in credstore)
+	login.Token = ""
 
 	// Set user info
 	login.User = u.UserName
@@ -410,59 +411,50 @@ func createLoginFromToken(name, serverURL string, token *oauth2.Token, insecure 
 		return err
 	}
 
+	// Save tokens to credstore
+	if err := config.SaveOAuthToken(login.Name, token.AccessToken, token.RefreshToken, token.Expiry); err != nil {
+		return fmt.Errorf("failed to save token to secure store: %s", err)
+	}
+
 	fmt.Printf("Login as %s on %s successful. Added this login as %s\n", login.User, login.URL, login.Name)
 	return nil
 }
 
-// RefreshAccessToken manually renews an expired access token using the refresh token
+// RefreshAccessToken manually renews an access token using the refresh token.
+// This is used by the "tea login oauth-refresh" command for explicit token refresh.
+// For automatic threshold-based refresh, use login.Client() which handles it internally.
 func RefreshAccessToken(login *config.Login) error {
-	if login.RefreshToken == "" {
-		return fmt.Errorf("no refresh token available")
+	return login.RefreshOAuthToken()
+}
+
+// ReauthenticateLogin performs a full browser-based OAuth flow to get new tokens
+// for an existing login. This is used when the refresh token is expired or invalid.
+func ReauthenticateLogin(login *config.Login) error {
+	opts := OAuthOptions{
+		Name:        login.Name,
+		URL:         login.URL,
+		Insecure:    login.Insecure,
+		ClientID:    config.DefaultClientID,
+		RedirectURL: fmt.Sprintf("http://%s:%d", redirectHost, redirectPort),
+		Port:        redirectPort,
 	}
 
-	// Check if token actually needs refreshing
-	if login.TokenExpiry > 0 && time.Now().Unix() < login.TokenExpiry {
-		// Token is still valid, no need to refresh
-		return nil
-	}
-
-	// Create an expired Token object
-	expiredToken := &oauth2.Token{
-		AccessToken:  login.Token,
-		RefreshToken: login.RefreshToken,
-		// Set expiry in the past to force refresh
-		Expiry: time.Unix(login.TokenExpiry, 0),
-	}
-
-	// Set up the OAuth2 config
-	ctx := context.Background()
-	ctx = context.WithValue(ctx, oauth2.HTTPClient, createHTTPClient(login.Insecure))
-
-	// Configure the OAuth2 endpoints
-	oauth2Config := &oauth2.Config{
-		ClientID: defaultClientID,
-		Endpoint: oauth2.Endpoint{
-			TokenURL: fmt.Sprintf("%s/login/oauth/access_token", login.URL),
-		},
-	}
-
-	// Refresh the token
-	newToken, err := oauth2Config.TokenSource(ctx, expiredToken).Token()
+	_, token, err := performBrowserOAuthFlow(opts)
 	if err != nil {
-		return fmt.Errorf("failed to refresh token: %s", err)
+		return err
 	}
 
-	// Update login with new token information
-	login.Token = newToken.AccessToken
-
-	if newToken.RefreshToken != "" {
-		login.RefreshToken = newToken.RefreshToken
+	if login.IsOAuth() {
+		return config.SaveOAuthTokenFromOAuth2(login.Name, token, login)
 	}
 
-	if !newToken.Expiry.IsZero() {
-		login.TokenExpiry = newToken.Expiry.Unix()
+	// Legacy path for non-OAuth logins
+	login.Token = token.AccessToken
+	if token.RefreshToken != "" {
+		login.RefreshToken = token.RefreshToken
 	}
-
-	// Save updated login to config
-	return config.UpdateLogin(login)
+	if !token.Expiry.IsZero() {
+		login.TokenExpiry = token.Expiry.Unix()
+	}
+	return config.SaveLoginTokens(login)
 }
