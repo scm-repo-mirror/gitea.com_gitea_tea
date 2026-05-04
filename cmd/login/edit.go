@@ -32,7 +32,14 @@ func runLoginEdit(_ context.Context, _ *cli.Command) error {
 		cmd.Stdin = os.Stdin
 		cmd.Stdout = os.Stdout
 		cmd.Stderr = os.Stderr
+<<<<<<< HEAD
 		return cmd.Run()
+=======
+		if err := cmd.Run(); err != nil {
+			return err
+		}
+		return nil
+>>>>>>> b07d495 (Fix login edit to open one editor only)
 	}
 	return open.Start(config.GetConfigPath())
 }
