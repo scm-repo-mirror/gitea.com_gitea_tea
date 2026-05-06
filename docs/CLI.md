@@ -357,6 +357,8 @@ Create a pull-request
 
 **--description, -d**="": 
 
+**--draft**: Create the pull request as a draft
+
 **--head**="": Branch name of the PR source (default is current one). To specify a different head repo, use <user>:<branch>
 
 **--labels, -L**="": Comma-separated list of labels to assign

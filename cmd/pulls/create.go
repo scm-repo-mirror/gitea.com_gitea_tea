@@ -38,6 +38,10 @@ var CmdPullsCreate = cli.Command{
 			Value:   true,
 		},
 		&cli.BoolFlag{
+			Name:  "draft",
+			Usage: "Create the pull request as a draft",
+		},
+		&cli.BoolFlag{
 			Name:  "agit",
 			Usage: "Create an agit flow pull request",
 		},
@@ -75,6 +79,10 @@ func runPullsCreate(_ stdctx.Context, cmd *cli.Command) error {
 	}
 
 	if ctx.Bool("agit") {
+		if ctx.Bool("draft") {
+			return cli.Exit("draft pull requests are not supported for agit flow", 1)
+		}
+
 		return task.CreateAgitFlowPull(
 			ctx,
 			ctx.String("remote"),
@@ -95,6 +103,7 @@ func runPullsCreate(_ stdctx.Context, cmd *cli.Command) error {
 		ctx,
 		ctx.String("base"),
 		ctx.String("head"),
+		ctx.Bool("draft"),
 		allowMaintainerEdits,
 		opts,
 	)

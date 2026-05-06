@@ -135,6 +135,7 @@ func CreatePull(ctx *context.TeaContext) (err error) {
 		ctx,
 		base,
 		head,
+		false,
 		&allowMaintainerEdits,
 		&opts)
 }

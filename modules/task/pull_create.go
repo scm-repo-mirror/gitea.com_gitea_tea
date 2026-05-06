@@ -4,14 +4,22 @@
 package task
 
 import (
+	"bytes"
+	"crypto/tls"
+	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
+	"time"
 
 	"code.gitea.io/sdk/gitea"
 	"code.gitea.io/tea/modules/config"
 	"code.gitea.io/tea/modules/context"
 	local_git "code.gitea.io/tea/modules/git"
+	"code.gitea.io/tea/modules/httputil"
 	"code.gitea.io/tea/modules/print"
 	"code.gitea.io/tea/modules/utils"
 )
@@ -22,8 +30,20 @@ var (
 	consecutive = regexp.MustCompile(`[\s]{2,}`)
 )
 
+type createPullRequestOption struct {
+	Head      string     `json:"head"`
+	Base      string     `json:"base"`
+	Title     string     `json:"title"`
+	Body      string     `json:"body"`
+	Assignees []string   `json:"assignees"`
+	Labels    []int64    `json:"labels"`
+	Milestone int64      `json:"milestone"`
+	Deadline  *time.Time `json:"due_date"`
+	Draft     bool       `json:"draft"`
+}
+
 // CreatePull creates a PR in the given repo and prints the result
-func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits *bool, opts *gitea.CreateIssueOption) (err error) {
+func CreatePull(ctx *context.TeaContext, base, head string, draft bool, allowMaintainerEdits *bool, opts *gitea.CreateIssueOption) (err error) {
 	// default is default branch
 	if len(base) == 0 {
 		base, err = GetDefaultPRBase(ctx.Login, ctx.Owner, ctx.Repo)
@@ -60,8 +80,7 @@ func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits
 	}
 
 	client := ctx.Login.Client()
-
-	pr, _, err := client.CreatePullRequest(ctx.Owner, ctx.Repo, gitea.CreatePullRequestOption{
+	createOpts := createPullRequestOption{
 		Head:      head,
 		Base:      base,
 		Title:     opts.Title,
@@ -70,7 +89,24 @@ func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits
 		Labels:    opts.Labels,
 		Milestone: opts.Milestone,
 		Deadline:  opts.Deadline,
-	})
+		Draft:     draft,
+	}
+
+	var pr *gitea.PullRequest
+	if draft {
+		pr, err = createPullRequest(ctx, createOpts)
+	} else {
+		pr, _, err = client.CreatePullRequest(ctx.Owner, ctx.Repo, gitea.CreatePullRequestOption{
+			Head:      createOpts.Head,
+			Base:      createOpts.Base,
+			Title:     createOpts.Title,
+			Body:      createOpts.Body,
+			Assignees: createOpts.Assignees,
+			Labels:    createOpts.Labels,
+			Milestone: createOpts.Milestone,
+			Deadline:  createOpts.Deadline,
+		})
+	}
 	if err != nil {
 		return fmt.Errorf("could not create PR from %s to %s:%s: %s", head, ctx.Owner, base, err)
 	}
@@ -89,6 +125,70 @@ func CreatePull(ctx *context.TeaContext, base, head string, allowMaintainerEdits
 	fmt.Println(pr.HTMLURL)
 
 	return err
+}
+
+func createPullRequest(ctx *context.TeaContext, opt createPullRequestOption) (*gitea.PullRequest, error) {
+	body, err := json.Marshal(&opt)
+	if err != nil {
+		return nil, err
+	}
+
+	apiURL := fmt.Sprintf(
+		"%s/api/v1/repos/%s/%s/pulls",
+		strings.TrimRight(ctx.Login.URL, "/"),
+		url.PathEscape(ctx.Owner),
+		url.PathEscape(ctx.Repo),
+	)
+	req, err := http.NewRequest(http.MethodPost, apiURL, bytes.NewReader(body))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	if token := ctx.Login.GetAccessToken(); token != "" {
+		req.Header.Set("Authorization", "token "+token)
+	}
+	if ctx.Login.SSHCertPrincipal != "" || ctx.Login.SSHKeyFingerprint != "" {
+		if err := ctx.Login.Client().SignRequest(req); err != nil {
+			return nil, err
+		}
+	}
+
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	if ctx.Login.Insecure {
+		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true}
+	}
+
+	resp, err := (&http.Client{Transport: httputil.WrapTransport(transport)}).Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	data, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode/100 != 2 {
+		var apiErr struct {
+			Message string `json:"message"`
+		}
+		if err := json.Unmarshal(data, &apiErr); err == nil && apiErr.Message != "" {
+			return nil, fmt.Errorf("%s", apiErr.Message)
+		}
+		if msg := strings.TrimSpace(string(data)); msg != "" {
+			return nil, fmt.Errorf("%s", msg)
+		}
+		return nil, fmt.Errorf("unexpected status: %s", resp.Status)
+	}
+
+	pr := new(gitea.PullRequest)
+	if err := json.Unmarshal(data, pr); err != nil {
+		return nil, err
+	}
+
+	return pr, nil
 }
 
 // GetDefaultPRBase retrieves the default base branch for the given repo
